@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>埃及 8 天黃金動線與深度旅遊指南</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 30px 0 20px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 30px;
+    }
+    header h1 { font-size: 2rem; color: var(--text-main); margin-bottom: 8px; }
+    header p { color: var(--text-muted); font-size: 1rem; }
+    
+    /* 兩欄主圖區 */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    @media (min-width: 992px) {
+      .dashboard-grid { grid-template-columns: 1.1fr 0.9fr; }
+    }
+    
+    .panel {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .panel h2 {
+      font-size: 1.25rem;
+      color: var(--accent-blue);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .map-container svg { width: 100%; height: auto; display: block; }
+    
+    /* 每日速查卡 */
+    .day-mini-list { display: flex; flex-direction: column; gap: 12px; }
+    .day-mini-card {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border-left: 4px solid var(--text-muted);
+    }
+    .day-mini-card.flight { border-left-color: var(--accent-blue); }
+    .day-mini-card.drive { border-left-color: var(--accent-amber); }
+    .day-mini-card.sea { border-left-color: var(--accent-emerald); }
+    .day-mini-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 4px; }
+    .day-mini-desc { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* 下方指南細節區 */
+    .section-title {
+      font-size: 1.5rem;
+      border-left: 4px solid var(--accent-amber);
+      padding-left: 12px;
+      margin: 40px 0 20px;
+    }
+    .guide-day-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .guide-day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .guide-day-tag {
+      background: #334155;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    .guide-item { margin-bottom: 14px; }
+    .guide-item strong { color: var(--accent-amber); }
+    
+    /* 注意事項與必備物格網 */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (min-width: 768px) {
+      .tips-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tip-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .tip-box h3 { font-size: 1rem; color: var(--accent-blue); margin-bottom: 8px; }
+    .tip-box ul { padding-left: 20px; font-size: 0.88rem; color: var(--text-muted); }
+    .tip-box li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>埃及 8 天深度精華行程與全方位指南</h1>
+      <p>金字塔・帝王谷・阿布辛貝聲光秀與日出・紅海懸崖酒吧・純陸路專車與高鐵空運串聯</p>
+    </header>
+
+    <!-- 視覺化圖表總覽區 -->
+    <div class="dashboard-grid">
+      <!-- 左：SVG 地圖 -->
+      <div class="panel">
+        <h2>🗺️ 跨城交通動線圖 (含序號與耗時)</h2>
+        <div class="map-container">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 640">
+            <defs>
+              <marker id="arrow-drive" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+              </marker>
+              <marker id="arrow-flight" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <!-- 輪廓 -->
+            <path d="M 50,130 L 290,120 L 310,140 L 350,140 L 420,100 L 460,120 L 410,230 L 380,280 L 400,340 L 460,450 L 480,580 L 50,580 Z" fill="#131e32" stroke="#334155" stroke-width="2" />
+            
+            <!-- 動線 ①：開羅 ✈ 路克索 (飛機 1h) -->
+            <path d="M 300,155 Q 350,260 345,390" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-flight)" />
+            <!-- 標籤 ①：已改到動線左側不壓線 -->
+            <rect x="240" y="260" width="85" height="22" rx="4" fill="#0369a1" />
+            <text x="282" y="275" fill="#ffffff" font-size="11" font-weight="600" text-anchor="middle">① 飛機 1h</text>
+
+            <!-- 動線 ②：路克索 ➔ 康翁波 (專車 2.5h) -->
+            <path d="M 345,415 L 340,450" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow-drive)" />
+            <rect x="240" y="425" width="85" height="20" rx="4" fill="#b45309" />
+            <text x="282" y="439" fill="#ffffff" font-size="10" font-weight="600" text-anchor="middle">② 專車 3.5h</text>
+
+            <!-- 動線 ③：康翁波 ➔ 阿布辛貝 (專車 3.5h) -->
+            <path d="M 335,475 Q 300,510 300,555" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow-drive)" />
+            <rect x="205" y="510" width="85" height="20" rx="4" fill="#b45309" />
+            <text x="247" y="524" fill="#ffffff" font-size="10" font-weight="600" text-anchor="middle">③ 專車 3.5h</text>
+
+            <!-- 動線 ④：阿布辛貝 ➔ 亞斯文 (專車折返 3.5h) -->
+            <path d="M 312,560 Q 335,530 340,495" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,3" marker-end="url(#arrow-drive)" />
+            <rect x="345" y="525" width="85" height="20" rx="4" fill="#78350f" />
+            <text x="387" y="539" fill="#ffffff" font-size="10" font-weight="600" text-anchor="middle">④ 專車 3.5h</text>
+
+            <!-- 動線 ⑤：亞斯文 ➔ (經開羅) ➔ 沙姆沙伊赫 (航線 5~6h) -->
+            <path d="M 345,480 Q 390,370 408,290" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-flight)" />
+            <rect x="390" y="370" width="90" height="22" rx="4" fill="#0369a1" />
+            <text x="432" y="385" fill="#ffffff" font-size="10" font-weight="600" text-anchor="middle">⑤ 轉機約 5~6h</text>
+
+            <!-- 動線 ⑥：沙姆沙伊赫 ➔ 開羅 (飛機 1h) -->
+            <path d="M 405,275 Q 370,190 315,150" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-flight)" />
+            <rect x="380" y="190" width="85" height="22" rx="4" fill="#0369a1" />
+            <text x="422" y="205" fill="#ffffff" font-size="11" font-weight="600" text-anchor="middle">⑥ 飛機 1h</text>
+
+            <!-- 點位 -->
+            <circle cx="300" cy="145" r="6" fill="#38bdf8" stroke="#fff" stroke-width="2" />
+            <text x="220" y="142" fill="#fff" font-size="13" font-weight="700">開羅 (CAI)</text>
+
+            <circle cx="345" cy="405" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+            <text x="250" y="405" fill="#fff" font-size="13" font-weight="700">路克索 (LXR)</text>
+
+            <circle cx="338" cy="465" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5" />
+            <text x="290" y="465" fill="#fcd34d" font-size="11" font-weight="600">康翁波</text>
+
+            <circle cx="340" cy="490" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+            <text x="355" y="495" fill="#fff" font-size="13" font-weight="700">亞斯文 (ASW)</text>
+
+            <circle cx="305" cy="565" r="7" fill="#ef4444" stroke="#fff" stroke-width="2" />
+            <text x="180" y="570" fill="#fff" font-size="13" font-weight="700">阿布辛貝 (ABS)</text>
+
+            <circle cx="410" cy="285" r="7" fill="#10b981" stroke="#fff" stroke-width="2" />
+            <text x="425" y="285" fill="#fff" font-size="13" font-weight="700">沙姆沙伊赫 (SSH)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 右：每日動線速查清單 -->
+      <div class="panel">
+        <h2>⏱️ 每日行程與移動節奏</h2>
+        <div class="day-mini-list">
+          <div class="day-mini-card">
+            <div class="day-mini-title">Day 1：抵達開羅 ➔ 吉薩</div>
+            <div class="day-mini-desc">薩拉丁城堡、哈利利市集、金字塔日落景觀 (宿吉薩)</div>
+          </div>
+          <div class="day-mini-card">
+            <div class="day-mini-title">Day 2：吉薩精華全日遊</div>
+            <div class="day-mini-desc">清晨吉薩三大金字塔、人面獅身像、大埃及博物館 (GEM)</div>
+          </div>
+          <div class="day-mini-card flight">
+            <div class="day-mini-title">Day 3：開羅 ✈ 路克索 (① 飛機 1h)</div>
+            <div class="day-mini-desc">晨機直飛、卡納克神殿巨柱廳、尼羅河帆船、夜訪路克索神殿</div>
+          </div>
+          <div class="day-mini-card drive">
+            <div class="day-mini-title">Day 4：路克索 ➔ 康翁波 ➔ 阿布辛貝 (②+③ 專車 7h)</div>
+            <div class="day-mini-desc">帝王谷/女王神殿/門農巨像/哈布城；中停康翁波雙神殿；晚上阿布辛貝聲光秀 (宿阿布辛貝)</div>
+          </div>
+          <div class="day-mini-card flight">
+            <div class="day-mini-title">Day 5：阿布辛貝 ➔ 亞斯文 ✈ 沙姆 (④ 專車 3.5h + ⑤ 轉機)</div>
+            <div class="day-mini-desc">清晨阿布辛貝日出、水上菲萊神殿、搭機中轉至紅海度假村</div>
+          </div>
+          <div class="day-mini-card sea">
+            <div class="day-mini-title">Day 6：沙姆沙伊赫 (紅海度假全日)</div>
+            <div class="day-mini-desc">穆罕默德角出海浮潛、傍晚 Farsha 懸崖酒吧日落與點燈</div>
+          </div>
+          <div class="day-mini-card flight">
+            <div class="day-mini-title">Day 7：沙姆沙伊赫 ✈ 開羅 (⑥ 飛機 1h)</div>
+            <div class="day-mini-desc">直飛回開羅、國家文明博物館 (NMEC 皇家木乃伊廳)</div>
+          </div>
+          <div class="day-mini-card">
+            <div class="day-mini-title">Day 8：開羅市區 ➔ 國際機場返程</div>
+            <div class="day-mini-desc">解放廣場舊埃及博物館 (看黃金面具)、專車送機搭機離境</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 深度行程詳細指南內容 -->
+    <h2 class="section-title">每日詳細行程與營運攻略</h2>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 1：抵達開羅 ➔ 老城區文化震撼 ➔ 入住吉薩金字塔區</h3>
+        <span class="guide-day-tag">宿：吉薩景觀飯店</span>
+      </div>
+      <div class="guide-item"><strong>上午：</strong>06:15 抵達開羅國際機場，司機專車接送出關。前往薩拉丁城堡與穆罕默德·阿里清真寺（俯瞰開羅全景）。</div>
+      <div class="guide-item"><strong>下午：</strong>走訪哈利利老市集（Khan el-Khalili）感受千年伊斯蘭街廓風情，品嚐薄荷茶與中東烤肉。</div>
+      <div class="guide-item"><strong>傍晚：</strong>專車前往吉薩（Giza），入住陽台正對金字塔的景觀飯店，在露台享用晚餐看金字塔夕陽收工補眠。</div>
+    </div>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 2：世界七大奇蹟・吉薩金字塔群與大埃及博物館 (GEM)</h3>
+        <span class="guide-day-tag">宿：吉薩景觀飯店</span>
+      </div>
+      <div class="guide-item"><strong>07:30–11:30：</strong>吉薩高原包車遊覽。參觀胡夫、卡夫拉、孟卡拉三大金字塔與人面獅身像。專車直開金字塔全景制高點（Panorama Point）避開人群。</div>
+      <div class="guide-item"><strong>下午：</strong>參觀大埃及博物館（Grand Egyptian Museum）。造訪宏偉的主階梯展廳與商業中庭，欣賞拉美西斯二世巨大雕像。</div>
+    </div>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 3：晨機飛往路克索 ➔ 卡納克巨柱廳 ➔ 路克索神殿夜景</h3>
+        <span class="guide-day-tag">宿：路克索東岸飯店</span>
+      </div>
+      <div class="guide-item"><strong>07:00–08:00：</strong>搭乘埃及航空直飛路克索（飛行僅 1 小時），專車接機。</div>
+      <div class="guide-item"><strong>上午：</strong>參觀卡納克神殿（Karnak Temple），仰望由 134 根參天石柱構成的巨柱大廳與哈特謝普蘇特方尖碑。</div>
+      <div class="guide-item"><strong>傍晚與夜間：</strong>包一艘傳統三桅帆船（Felucca）漫遊尼羅河日落。入夜後徒步進入路克索神殿（Luxor Temple），欣賞夜間投射燈下的拉美西斯坐像。</div>
+    </div>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 4：帝王谷 ➔ 專車南下康翁波 ➔ 阿布辛貝夜間聲光秀</h3>
+        <span class="guide-day-tag" style="background:#b45309;">關鍵長途移防日（宿阿布辛貝）</span>
+      </div>
+      <div class="guide-item"><strong>06:00–11:00：</strong>路克索西岸精華。參觀帝王谷（精選 3 座彩繪墓室）、哈布城（麥地那哈布深浮雕）與曼儂巨像。</div>
+      <div class="guide-item"><strong>11:30–14:00：</strong>專車往南啟程（約 2.5 小時），中停<strong>康翁波雙神殿（Kom Ombo）</strong>，參觀全埃及唯一的鱷魚與老鷹對稱神殿、古埃及外科手術壁畫與鱷魚木乃伊館。</div>
+      <div class="guide-item"><strong>15:00–18:30：</strong>續開沙漠公路直奔阿布辛貝（約 3.5 小時）。車上補眠並享用自備輕食捲餅。</div>
+      <div class="guide-item"><strong>19:30–20:30：</strong>直奔神殿看台欣賞<strong>阿布辛貝懸崖神殿夜間聲光秀</strong>（現場嚴禁攜帶外食）。看完後回飯店 Check-in 洗熱水澡休息。</div>
+    </div>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 5：阿布辛貝日出晨景 ➔ 亞斯文水上神殿 ✈ 飛往沙姆沙伊赫</h3>
+        <span class="guide-day-tag">宿：沙姆沙伊赫渡假村</span>
+      </div>
+      <div class="guide-item"><strong>06:00–08:30：</strong>晨曦漫步阿布辛貝雙神殿。享受完全沒有大團遊客的寧靜日出光影與巨大石雕。</div>
+      <div class="guide-item"><strong>09:00–12:30：</strong>原包車開回亞斯文（3.5 小時）。中午搭乘接駁小艇登上尼羅河島嶼，參觀水上菲萊神殿（Philae Temple）。</div>
+      <div class="guide-item"><strong>下午/傍晚：</strong>亞斯文機場搭機，經開羅中轉飛抵西奈半島沙姆沙伊赫（SSH）。專車前往 Hadaba 區飯店入住。</div>
+    </div>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 6：紅海頂級珊瑚礁出海 ➔ 懸崖酒吧 Farsha Cafe 夕陽夜景</h3>
+        <span class="guide-day-tag" style="background:#059669;">紅海充電放鬆全日</span>
+      </div>
+      <div class="guide-item"><strong>09:00–14:00：</strong>包遊艇出海前往穆罕默德角國家公園（Ras Mohamed）浮潛，飽覽紅海垂直海溝與七彩熱帶魚。</div>
+      <div class="guide-item"><strong>16:00–19:30：</strong>前往座落於峭壁上的 <strong>Farsha Mountain Lounge 懸崖酒吧</strong>。佔據面海第一排坐席，一邊享用冷飲與水煙，一邊欣賞紅海絕美日落與夜間波希米亞點燈盛況。</div>
+    </div>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 7：沙姆沙伊赫 ✈ 直飛開羅 ➔ 皇家木乃伊與薩卡拉階梯金字塔</h3>
+        <span class="guide-day-tag">宿：開羅市區精品飯店</span>
+      </div>
+      <div class="guide-item"><strong>上午：</strong>搭乘 1 小時早班機直飛回開羅。</div>
+      <div class="guide-item"><strong>下午：</strong>參觀埃及國家文明博物館（NMEC），深入地底墓穴展廳瞻仰 22 具歷代法老與女王真實木乃伊（含拉美西斯二世、哈特謝普蘇特）。</div>
+      <div class="guide-item"><strong>彈性備選：</strong>若時間充裕，可順道包車前往薩卡拉（Saqqara）參觀人類史上第一座石構建築「左塞爾階梯金字塔」。</div>
+    </div>
+
+    <div class="guide-day-card">
+      <div class="guide-day-header">
+        <h3>Day 8：舊埃及博物館 (百年老館) ➔ 機場專車送機離境</h3>
+        <span class="guide-day-tag">返程日</span>
+      </div>
+      <div class="guide-item"><strong>09:00–12:30：</strong>解放廣場埃及博物館（舊館）。親眼鑑賞舉世聞名的圖坦卡門純金面具、黃金棺與無數堆疊的考古國寶。</div>
+      <div class="guide-item"><strong>14:30：</strong>專車送達開羅國際機場（CAI），辦理退稅、登機手續，搭乘 17:25 班機平安返國。</div>
+    </div>
+
+    <!-- 實用貼士三大區塊 -->
+    <h2 class="section-title">埃及旅行核心生存要訣</h2>
+    <div class="tips-grid">
+      <div class="tip-box">
+        <h3>🚗 交通與通行證規定</h3>
+        <ul>
+          <li><strong>觀光警察通行許可：</strong>Day 4 與 Day 5 的跨城包車，出發前 2 天需提供護照照片給車行報備檢查哨。</li>
+          <li><strong>路況好開：</strong>亞斯文到阿布辛貝全線為筆直柏油沙漠公路，路況極佳。</li>
+          <li><strong>行李安排：</strong>包車請指定 7~9 人座廂型車（Van），長途拉車才有一人平躺與放行李的寬敞空間。</li>
+        </ul>
+      </div>
+
+      <div class="tip-box">
+        <h3>💵 小費文化與貨幣</h3>
+        <ul>
+          <li><strong>隨身備足零錢：</strong>隨身準備大量 10、20、50 埃鎊紙鈔，用於神殿洗手間（5-10 埃鎊）、司機搬行李（20-50 埃鎊）。</li>
+          <li><strong>刷卡與現金：</strong>神殿門票一律強制在官網或售票窗口刷國際信用卡；餐廳與小費以現金埃鎊或小額美金支付。</li>
+          <li><strong>防推銷心法：</strong>遇到熱情牽駱駝、幫忙拍照或指路的當地人，堅定微笑說「La, Shukran（不，謝謝）」並持續前行即可。</li>
+        </ul>
+      </div>
+
+      <div class="tip-box">
+        <h3>🎒 裝備與氣候穿著</h3>
+        <ul>
+          <li><strong>日夜溫差：</strong>沙漠清晨與入夜溫差達 15°C，看阿布辛貝聲光秀與清晨日出務必隨身攜帶防風輕薄外套。</li>
+          <li><strong>神殿服裝：</strong>透氣麻質或排汗長褲長袖最佳，防曬且能防止神殿粗糙岩壁刮傷。</li>
+          <li><strong>必備小物：</strong>高係數防曬乳、太陽眼鏡、折疊遮陽傘、隨身濕紙巾及胃腸備用藥品。</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
