@@ -75,9 +75,11 @@
     transition: transform .18s ease;
   }
   .part-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(0,0,0,.72)); }
-  .part-card > * { position: relative; }
+  .part-card { isolation: isolate; }
+  .part-card::before { z-index: 1; }
+  .part-card > * { position: relative; z-index: 3; }
   .part-card.eg { background-color: #8a5a2b; }
-  .part-card.db { background-color: #20639b; }
+  .part-card.db { background-color: #0f2236; }
   .part-card:hover { transform: translateY(-2px); }
   .part-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .part-card .num { font-size: .78rem; font-weight: 800; letter-spacing: .12em; opacity: .9; }
@@ -146,6 +148,7 @@
   .day-mini-card.drive { border-left-color: var(--drive); }
   .day-mini-card.sea { border-left-color: var(--sea); }
   .day-mini-title { display: block; font-weight: 700; font-size: .93rem; margin-bottom: 2px; }
+  .mini-date { display: inline-block; font-size: .74rem; font-weight: 700; color: var(--accent); margin-right: 6px; letter-spacing: .02em; }
   .day-mini-desc { display: block; font-size: .83rem; color: var(--muted); line-height: 1.5; }
 
   /* Day cards */
@@ -260,6 +263,321 @@
   .timeline .t { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   @media (max-width: 420px) { .timeline li { grid-template-columns: 1fr; gap: 0; } }
   .modal-body .chips { margin-top: 6px; }
+
+  /* ===== 首頁封面動畫：交叉淡入輪播 + Ken Burns (A+B) ===== */
+  .part-card > .slides, .part-card > .fx { position: absolute; inset: 0; overflow: hidden; }
+  .part-card > .slides { z-index: 0; transition: transform .8s ease; }
+  .part-card:hover > .slides { transform: scale(1.03); }
+  .slides .slide {
+    position: absolute; inset: -3%; background: center / cover no-repeat;
+    opacity: 0; transition: opacity 1.6s ease; will-change: transform, opacity;
+  }
+  .slides .slide.on { opacity: 1; }
+  .slides .slide.on, .slides .slide.leaving { animation: kb-in 9s ease-out both; }
+  .slides .slide.alt.on, .slides .slide.alt.leaving { animation-name: kb-out; }
+  @keyframes kb-in  { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.16) translate(-2%, -1.5%); } }
+  @keyframes kb-out { from { transform: scale(1.16) translate(2%, 1%); } to { transform: scale(1.04) translate(0, 0); } }
+  .part-card > .cover-tag {
+    position: absolute; top: 16px; right: 16px; font-size: .78rem; font-weight: 700; letter-spacing: .04em;
+    padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.38); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.25); opacity: 0; transition: opacity .6s ease;
+  }
+  .part-card > .cover-tag.show { opacity: 1; }
+  .part-card > .cover-tag::before { content: "📍 "; }
+
+  /* ===== 氛圍疊層 (D) ===== */
+  .part-card > .fx { z-index: 2; pointer-events: none; }
+  .fx i { position: absolute; display: block; }
+  /* 埃及：烈日光暈、飄沙、熱浪光帶 */
+  .fx-eg .sun { top: -30%; right: -20%; width: 80%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,214,140,.55), rgba(255,170,80,.18) 40%, transparent 68%);
+    animation: sun-pulse 7s ease-in-out infinite alternate; }
+  .fx-eg .sand { inset: -50%; background-repeat: repeat; opacity: .55; }
+  .fx-eg .s1 { background-image: radial-gradient(1.4px 1.4px at 20px 30px, rgba(255,226,170,.9), transparent 70%),
+                                 radial-gradient(1px 1px at 70px 90px, rgba(255,240,210,.8), transparent 70%);
+               background-size: 120px 120px; animation: drift 26s linear infinite; }
+  .fx-eg .s2 { background-image: radial-gradient(1.8px 1.8px at 40px 60px, rgba(240,200,140,.7), transparent 70%);
+               background-size: 190px 170px; animation: drift 40s linear infinite reverse; opacity: .4; }
+  .fx-eg .haze { left: 0; right: 0; bottom: 18%; height: 22%;
+    background: linear-gradient(180deg, transparent, rgba(255,200,130,.16), transparent);
+    filter: blur(6px); animation: haze 6s ease-in-out infinite alternate; }
+  @keyframes sun-pulse { from { opacity: .65; transform: scale(.96); } to { opacity: 1; transform: scale(1.05); } }
+  @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-120px, 40px); } }
+  @keyframes haze { from { transform: translateY(6px) scaleY(.9); opacity: .55; } to { transform: translateY(-8px) scaleY(1.1); opacity: 1; } }
+  /* 杜拜：阿拉伯八角星窗格、城市燈光閃爍、香檳金光澤掃過 */
+  .fx-db .lattice { inset: 0; opacity: .32;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e8cf9a' stroke-width='1'%3E%3Crect x='18' y='18' width='28' height='28'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3Cpath d='M0 32h12M52 32h12M32 0v12M32 52v12'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 64px 64px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.35) 30%, transparent 55%);
+            mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.35) 30%, transparent 55%); }
+  .fx-db .lights { left: 0; right: 0; top: 45%; bottom: 25%; background-repeat: repeat;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%, #000 80%, transparent);
+            mask-image: linear-gradient(180deg, transparent, #000 40%, #000 80%, transparent); }
+  .fx-db .l1 { background-image: radial-gradient(1.6px 1.6px at 12px 18px, #ffe6a8, transparent 70%),
+                                 radial-gradient(1.2px 1.2px at 58px 40px, #fff4d6, transparent 70%);
+               background-size: 86px 64px; animation: twinkle 2.8s steps(2) infinite; }
+  .fx-db .l2 { background-image: radial-gradient(1.4px 1.4px at 34px 28px, #f2d28e, transparent 70%);
+               background-size: 110px 52px; animation: twinkle 3.7s steps(2) infinite .9s; }
+  .fx-db .glint { top: -20%; bottom: -20%; width: 35%; left: -60%;
+    background: linear-gradient(100deg, transparent, rgba(232,207,154,.28) 45%, rgba(255,245,220,.4) 50%, rgba(232,207,154,.28) 55%, transparent);
+    animation: glint 8s ease-in-out infinite; }
+  @keyframes twinkle { 0% { opacity: .25; } 50% { opacity: .95; } 100% { opacity: .25; } }
+  @keyframes glint { 0%, 55% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(520%) skewX(-12deg); } }
+
+  /* 離開首頁或分頁隱藏時全部暫停 */
+  body:not([data-view="home"]) .part-card *, body.covers-paused .part-card * { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .slides .slide.on, .slides .slide.leaving { animation: none; transform: none; }
+    .part-card > .fx { display: none; }
+    .part-card:hover > .slides { transform: none; }
+  }
+
+  /* ===== 分段主題色：埃及＝沙漠金，杜拜＝香檳金＋阿拉伯紋樣 ===== */
+  body { transition: background-color .6s ease, color .6s ease; }
+  body[data-view="egypt"] {
+    --bg: #f5ead3; --surface: #fffaf0; --surface-2: #efe2c6; --line: #e2cfa8; --text: #2e2212; --muted: #7a6447;
+    --accent: #a8691c; --accent-ink: #ffffff; --accent-soft: #f3dfb8; --head: #7a4a12;
+  }
+  body[data-view="dubai"] {
+    --bg: #eef2f6; --surface: #ffffff; --surface-2: #e8edf3; --line: #d6dee8; --text: #16202c; --muted: #5b6878;
+    --accent: #9c7a3c; --accent-ink: #ffffff; --accent-soft: #f2e8d2; --head: #0f2740;
+    --pattern-op: .55;
+  }
+  @media (prefers-color-scheme: dark) {
+    body[data-view="egypt"] {
+      --bg: #1d160c; --surface: #2a2014; --surface-2: #33281a; --line: #4a3a22; --text: #f4e9d6; --muted: #c2ad8a;
+      --accent: #e6b45e; --accent-ink: #1d160c; --accent-soft: #3d2f19; --head: #f0c777;
+    }
+    body[data-view="dubai"] {
+      --bg: #0d1621; --surface: #15212f; --surface-2: #1c2b3c; --line: #2a3b4f; --text: #eef1f5; --muted: #9fb0c3;
+      --accent: #d9b97a; --accent-ink: #0d1621; --accent-soft: #2c2a22; --head: #e8cf9a;
+      --pattern-op: .8;
+    }
+  }
+  .hero h2.title, .section-h { color: var(--head, var(--text)); transition: color .6s ease; }
+  /* 杜拜：全頁淡雅八角星窗格底紋 */
+  body[data-view="dubai"]::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--pattern-op);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a45c' stroke-opacity='.22' stroke-width='1'%3E%3Crect x='21' y='21' width='30' height='30'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3Cpath d='M0 36h14M58 36h14M36 0v14M36 58v14'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 72px 72px;
+  }
+  /* 標題上方紋飾帶：埃及＝金字塔三角、杜拜＝八角星 */
+  #egypt header.hero::before, #dubai header.hero::before { content: ""; display: block; height: 14px; margin-bottom: 14px; max-width: 280px; }
+  #egypt header.hero::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' viewBox='0 0 20 14'%3E%3Cpath d='M10 1 L18 13 H2 Z' fill='none' stroke='%23c8892f' stroke-width='1.3'/%3E%3C/svg%3E") left center / 20px 14px repeat-x;
+  }
+  #dubai header.hero::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14'%3E%3Cg fill='none' stroke='%23c9a45c' stroke-width='1.2'%3E%3Crect x='6' y='2' width='10' height='10'/%3E%3Crect x='6' y='2' width='10' height='10' transform='rotate(45 11 7)'/%3E%3C/g%3E%3C/svg%3E") left center / 22px 14px repeat-x;
+  }
+  /* 杜拜：卡片香檳金細框、標題金色漸層 */
+  body[data-view="dubai"] .day, body[data-view="dubai"] .tip, body[data-view="dubai"] .place {
+    box-shadow: var(--shadow), inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  body[data-view="dubai"] .hero h2.title {
+    background: linear-gradient(100deg, var(--head), var(--accent) 60%, var(--head));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* ===== 行程總覽：與路線圖等高、內部上下捲動 ===== */
+  .overview > .panel:not(.map-panel) { display: flex; flex-direction: column; }
+  .overview .day-mini-list {
+    flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 2px 8px 28px 2px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 70%, transparent) transparent;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
+            mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
+  }
+  .overview .day-mini-list::-webkit-scrollbar { width: 6px; }
+  .overview .day-mini-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 70%, transparent); border-radius: 99px; }
+  @media (min-width: 960px) {
+    .overview { align-items: stretch; }
+    .overview > .panel:not(.map-panel) { contain: size; }   /* 高度由路線圖決定 */
+  }
+  @media (max-width: 959px) { .overview .day-mini-list { max-height: 62vh; } }
+
+  /* ===== 所有景點：顯示／隱藏 ===== */
+  .places-wrap > summary { list-style: none; cursor: pointer; }
+  .places-wrap > summary::-webkit-details-marker { display: none; }
+  .places-wrap > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+  .toggle-pill {
+    margin-left: auto; align-self: center; font-size: .82rem; font-weight: 700; padding: 4px 14px; border-radius: 999px;
+    border: 1px solid var(--accent); color: var(--accent); background: transparent; transition: background .2s, color .2s;
+  }
+  .toggle-pill::after { content: "顯示 ▾"; }
+  .places-wrap[open] .toggle-pill { background: var(--accent); color: var(--accent-ink); }
+  .places-wrap[open] .toggle-pill::after { content: "隱藏 ▴"; }
+  .places-wrap > summary:hover .toggle-pill { background: var(--accent-soft); }
+  .places-wrap[open] > summary:hover .toggle-pill { background: var(--accent); }
+  .places-wrap[open] .places { margin-bottom: 8px; animation: places-in .45s ease both; }
+  /* 展開時景點區至少撐滿一個畫面，旅行要訣被推到畫面外，像翻到「景點」這一頁 */
+  .places-wrap[open] { min-height: calc(100dvh - 64px); padding-bottom: 32px; }
+  @keyframes places-in { from { opacity: 0; transform: translateY(-6px); } }
+  .places-hint { color: var(--muted); font-size: .88rem; margin: -6px 0 28px; }
+  .places-wrap[open] + .places-hint { display: none; }
+
+  /* 備援：不支援 View Transitions 時淡入滑入 */
+  .page-in { animation: page-in-fallback .6s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes page-in-fallback { from { opacity: 0; transform: translateX(28px); } }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+    .page-in { animation: none; }
+  }
+
+  /* ===== 杜拜行程總覽：日別色條、天際線面板 ===== */
+  .day-mini-card.culture { border-left-color: var(--culture); }
+  .day-mini-card.future { border-left-color: var(--future); }
+  .day-mini-card.abudhabi { border-left-color: var(--abudhabi); }
+  .day-mini-card.coast { border-left-color: var(--coast); }
+  .skyline-panel { background: #141d2e; border-color: #2d3a52; }
+
+  /* ===== 分區主題色（漸變） ===== */
+  .day, .tip, .place, .panel:not(.map-panel), .day-mini-card, .chip, .part-nav, .part-nav a {
+    transition: background-color .6s ease, border-color .6s ease, color .6s ease, transform .15s;
+  }
+  /* 埃及：1 赭石陶土（總覽）→ 2 沙漠金（每日行程，沿用 Part 底色）→ 3 莎草紙綠（景點收合＋要訣）→ 4 青金石藍（景點展開） */
+  body[data-view="egypt"][data-zone="1"] { --bg:#f6e6dc; --surface:#fff7f2; --surface-2:#efd9cb; --line:#e3c4b1; --text:#3a2016; --muted:#85604f; --accent:#b5532a; --accent-ink:#fff; --accent-soft:#f5d9c8; --head:#8c3b1b; }
+  body[data-view="egypt"][data-zone="3"] { --bg:#eef0e0; --surface:#fbfcf3; --surface-2:#e3e7cc; --line:#d2d8b2; --text:#262b14; --muted:#666d48; --accent:#6b7a22; --accent-ink:#fff; --accent-soft:#e4ebc3; --head:#4c5718; }
+  body[data-view="egypt"][data-zone="4"] { --bg:#e8ebf6; --surface:#fbfcff; --surface-2:#dde2f2; --line:#c8d0ea; --text:#151b33; --muted:#56607f; --accent:#9c7420; --accent-ink:#fff; --accent-soft:#efe3c4; --head:#1f2c63; }
+  /* 杜拜：1 波斯灣夜藍（總覽，沿用 Part 底色）→ 2 沙丘玫瑰金 → 3 阿拉伯磁磚藍綠 → 4 皇家紫晶＋香檳金 */
+  body[data-view="dubai"][data-zone="2"] { --bg:#f6ebe8; --surface:#fffaf8; --surface-2:#efdcd7; --line:#e4c8c1; --text:#2d1a1c; --muted:#7d5e5f; --accent:#a9654a; --accent-ink:#fff; --accent-soft:#f3dcd2; --head:#7a3f2c; }
+  body[data-view="dubai"][data-zone="3"] { --bg:#e5f2f1; --surface:#fbfffe; --surface-2:#d5ebe8; --line:#bcdcd8; --text:#10282a; --muted:#4c6e6d; --accent:#1f7f74; --accent-ink:#fff; --accent-soft:#d2ece8; --head:#145a52; }
+  body[data-view="dubai"][data-zone="4"] { --bg:#efeaf5; --surface:#fdfbff; --surface-2:#e4dcef; --line:#d2c6e3; --text:#1f1630; --muted:#655978; --accent:#9c7a3c; --accent-ink:#fff; --accent-soft:#efe5cf; --head:#3e2a63; }
+  @media (prefers-color-scheme: dark) {
+    body[data-view="egypt"][data-zone="1"] { --bg:#1f130e; --surface:#2c1b14; --surface-2:#36221a; --line:#4d3024; --text:#f4e4da; --muted:#c4a493; --accent:#e08a5a; --accent-ink:#1f130e; --accent-soft:#40261b; --head:#f0a77a; }
+    body[data-view="egypt"][data-zone="3"] { --bg:#15180f; --surface:#20251a; --surface-2:#29301f; --line:#3a4229; --text:#e9ecdc; --muted:#b0b694; --accent:#b9c47c; --accent-ink:#15180f; --accent-soft:#2d341f; --head:#cfd88f; }
+    body[data-view="egypt"][data-zone="4"] { --bg:#111526; --surface:#1a2036; --surface-2:#222a45; --line:#303a5c; --text:#e8eaf4; --muted:#a3abc8; --accent:#e0b866; --accent-ink:#111526; --accent-soft:#2a2c3a; --head:#ecc977; }
+    body[data-view="dubai"][data-zone="2"] { --bg:#1c1416; --surface:#281d20; --surface-2:#32252a; --line:#47333a; --text:#f3e6e3; --muted:#c3a9a6; --accent:#e3b38f; --accent-ink:#1c1416; --accent-soft:#3b2a28; --head:#f0c7a6; }
+    body[data-view="dubai"][data-zone="3"] { --bg:#0c1a1c; --surface:#142729; --surface-2:#1b3335; --line:#28474a; --text:#e2f1ef; --muted:#9dbdba; --accent:#6fc3b8; --accent-ink:#0c1a1c; --accent-soft:#183a38; --head:#8fd6cb; }
+    body[data-view="dubai"][data-zone="4"] { --bg:#17121f; --surface:#221a2d; --surface-2:#2b2239; --line:#3d3150; --text:#eee8f6; --muted:#b4a8c6; --accent:#d9b97a; --accent-ink:#17121f; --accent-soft:#33293a; --head:#e8cf9a; }
+  }
+
+  /* ===== 杜拜天際線：建築藍圖細線風 ===== */
+  .skyline-panel { background: radial-gradient(circle at 50% 18%, #152438 0%, #0d1726 100%); border-color: #223552; }
+  .skyline-panel .arch-line { stroke: #d9b97a; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .skyline-panel .arch-fill { fill: rgba(19, 30, 48, .78); stroke: #d9b97a; }
+  .skyline-panel .arch-fine { stroke: #d9b97a; opacity: .6; stroke-width: .65; }
+  .skyline-panel .sk-t { fill: #e2e8f0; font-size: 13px; font-weight: 600; text-anchor: middle; }
+  .skyline-panel .sk-s { fill: #a8b6c7; font-size: 11px; text-anchor: middle; }
+  .skyline-panel .sk-l { font-size: 11px; font-weight: 600; text-anchor: middle; }
+
+  /* ===== 杜拜底紋只留在頁首，往下漸隱，閱讀區保持乾淨 ===== */
+  body[data-view="dubai"]::before { content: none; }
+  #dubai { position: relative; }
+  #dubai::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 760px; z-index: -1; pointer-events: none;
+    opacity: var(--pattern-op);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a45c' stroke-opacity='.22' stroke-width='1'%3E%3Crect x='21' y='21' width='30' height='30'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3Cpath d='M0 36h14M58 36h14M36 0v14M36 58v14'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 72px 72px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 35%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 0, #000 35%, transparent 100%);
+  }
+
+  /* ===== 分區色相收斂 + 次要文字亮度微調（後寫覆蓋前面的分區設定） ===== */
+  body[data-view="egypt"] { --muted: #6b5639; }
+  body[data-view="dubai"] { --muted: #4f5b6a; }
+  body[data-view="egypt"][data-zone="1"] { --bg:#f5e8dc; --surface:#fff8f1; --surface-2:#eedccc; --line:#e0c8b3; --text:#38241a; --muted:#6f5141; --accent:#a85e30; --accent-soft:#f3dccb; --head:#7f431f; }
+  body[data-view="egypt"][data-zone="3"] { --bg:#f1efe0; --surface:#fcfbf2; --surface-2:#e7e4cc; --line:#d8d4b4; --text:#2b2a17; --muted:#5d5a3c; --accent:#7d7428; --accent-soft:#ebe6c6; --head:#5a531a; }
+  body[data-view="egypt"][data-zone="4"] { --bg:#ecebf0; --surface:#fcfbfd; --surface-2:#e1e1ea; --line:#ceceda; --text:#1d1f2b; --muted:#50536a; --accent:#94722a; --accent-soft:#eee4cb; --head:#2d3354; }
+  body[data-view="dubai"][data-zone="2"] { --bg:#f1ecee; --surface:#fdfafb; --surface-2:#e7dfe2; --line:#d9ced2; --text:#24191e; --muted:#5f5056; --accent:#9e6c50; --accent-soft:#efe1d8; --head:#5e3d33; }
+  body[data-view="dubai"][data-zone="3"] { --bg:#e8f0f1; --surface:#fbfefe; --surface-2:#dce8ea; --line:#c6d8db; --text:#132529; --muted:#425c60; --accent:#2c7470; --accent-soft:#d6e9e8; --head:#1d4f55; }
+  body[data-view="dubai"][data-zone="4"] { --bg:#ecebf3; --surface:#fcfcff; --surface-2:#e2e0ec; --line:#cfccde; --text:#1c1a2b; --muted:#544f68; --accent:#97773b; --accent-soft:#ede5d0; --head:#352c5a; }
+  @media (prefers-color-scheme: dark) {
+    body[data-view="egypt"] { --muted: #cfbb98; }
+    body[data-view="dubai"] { --muted: #afbfd0; }
+    body[data-view="egypt"][data-zone="1"] { --bg:#1e140e; --surface:#2b1e16; --surface-2:#35261c; --line:#4a3527; --text:#f3e6db; --muted:#d0b8a4; --accent:#e39a62; --accent-ink:#1e140e; --accent-soft:#3d2a1d; --head:#efb187; }
+    body[data-view="egypt"][data-zone="3"] { --bg:#18170f; --surface:#242318; --surface-2:#2d2c1f; --line:#3f3d2b; --text:#ecebdc; --muted:#c3c0a2; --accent:#c9bf7e; --accent-ink:#18170f; --accent-soft:#333121; --head:#d9cf8f; }
+    body[data-view="egypt"][data-zone="4"] { --bg:#14161e; --surface:#1d202c; --surface-2:#252937; --line:#353a4c; --text:#eaebf2; --muted:#b5b9cc; --accent:#ddb86a; --accent-ink:#14161e; --accent-soft:#2c2b30; --head:#e9c67c; }
+    body[data-view="dubai"][data-zone="2"] { --bg:#17151b; --surface:#221e26; --surface-2:#2b2630; --line:#3c3542; --text:#f1eaee; --muted:#cbbcc3; --accent:#e0b896; --accent-ink:#17151b; --accent-soft:#352c2c; --head:#ecc8a8; }
+    body[data-view="dubai"][data-zone="3"] { --bg:#0e1a1e; --surface:#16262b; --surface-2:#1d3036; --line:#2a434a; --text:#e4eff0; --muted:#afc8c9; --accent:#8cc9bf; --accent-ink:#0e1a1e; --accent-soft:#1b3536; --head:#a6d8cf; }
+    body[data-view="dubai"][data-zone="4"] { --bg:#14131d; --surface:#1f1d2b; --surface-2:#282535; --line:#3a3649; --text:#eeebf5; --muted:#c1bbd2; --accent:#d9b97a; --accent-ink:#14131d; --accent-soft:#302c2c; --head:#e8cf9a; }
+  }
+
+  /* 杜拜「旅行要訣」分區：標題與重點色改 Aquamarine，更亮眼 */
+  body[data-view="dubai"][data-zone="3"] { --head:#0b6e5f; --accent:#0b6e5f; --accent-soft:#d2efe8; }
+  @media (prefers-color-scheme: dark) {
+    body[data-view="dubai"][data-zone="3"] { --head:#7fffd4; --accent:#7fffd4; --accent-ink:#0e1a1e; --accent-soft:#1a3a36; }
+  }
+
+  /* ===== 當日時程彈窗（方案 D）：漸層標題＋時間膠囊＋白色浮卡，一律明亮配色 ===== */
+  dialog.modal[data-theme] {
+    --surface: #ffffff; --surface-2: #f5f6fa; --line: #e6e8f0; --muted: #5f6b7d; --accent: var(--day-ink);
+    --day-strong: #a8691c; --day-grad: #c9892f; --day-soft: #fbead0; --day-ink: #8a5310; --day-text: #2f2a24;
+    background: #ffffff; color: var(--day-text);
+  }
+  /* 埃及：城市深度＝赭金、搭機＝尼羅河藍、長途專車＝沙漠琥珀、紅海＝紅海青綠 */
+  dialog.modal[data-theme="eg-city"]   { --day-strong: #9a5a1e; --day-grad: #c4842f; --day-soft: #f8e6cf; --day-ink: #85480f; --day-text: #2f2720; }
+  dialog.modal[data-theme="eg-flight"] { --day-strong: #1d5f9e; --day-grad: #2f86c2; --day-soft: #dceaf8; --day-ink: #174f86; --day-text: #222a3a; }
+  dialog.modal[data-theme="eg-drive"]  { --day-strong: #a3600c; --day-grad: #cc8a1c; --day-soft: #fdebc9; --day-ink: #8a4f08; --day-text: #2c2620; }
+  dialog.modal[data-theme="eg-sea"]    { --day-strong: #0f766e; --day-grad: #1aa197; --day-soft: #d4f1ec; --day-ink: #0c625b; --day-text: #1f2d2c; }
+  /* 杜拜：文化＝赭陶、未來科技＝湖青、阿布達比＝沙岩紅、海濱＝波斯灣藍；膠囊統一香檳金點綴 */
+  dialog.modal[data-theme="db-culture"]  { --day-strong: #a4512d; --day-grad: #c9784a; --day-soft: #f8e2d6; --day-ink: #8c4122; --day-text: #2e2420; }
+  dialog.modal[data-theme="db-future"]   { --day-strong: #19736d; --day-grad: #2a9b92; --day-soft: #d6efec; --day-ink: #135e59; --day-text: #1d2b2c; }
+  dialog.modal[data-theme="db-abudhabi"] { --day-strong: #a23b3b; --day-grad: #c96155; --day-soft: #f8dcd8; --day-ink: #8a2f2f; --day-text: #2f2324; }
+  dialog.modal[data-theme="db-coast"]    { --day-strong: #1c5a94; --day-grad: #2f80bd; --day-soft: #dae8f6; --day-ink: #174b7c; --day-text: #1f2838; }
+  dialog.modal[data-theme] .modal-scroll { background: linear-gradient(180deg, var(--day-soft) 0, #ffffff 900px); }
+  dialog.modal[data-theme] figcaption { color: var(--muted); }
+  dialog.modal[data-theme] figure.hero-img .ph { background: linear-gradient(135deg, var(--day-strong), var(--day-grad)); }
+  .day-head {
+    background: linear-gradient(120deg, var(--day-strong), var(--day-grad)); color: #fff;
+    border-radius: 16px; padding: 18px 18px 16px; margin: 4px 0 16px; box-shadow: 0 8px 22px rgba(0,0,0,.14);
+  }
+  .day-head .kicker { color: rgba(255,255,255,.92) !important; }
+  .day-head h2 { color: #fff; margin: 4px 0 0 !important; text-shadow: 0 1px 2px rgba(0,0,0,.22); }
+  dialog.modal[data-theme] .timeline li {
+    background: #fff; border: 0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    box-shadow: 0 2px 10px rgba(30,30,60,.07); align-items: start;
+  }
+  dialog.modal[data-theme] .timeline .t {
+    background: var(--day-strong); color: #fff; border-radius: 999px; font-size: .8rem;
+    padding: 2px 10px; justify-self: start; white-space: nowrap;
+  }
+  dialog.modal[data-theme] .timeline .hl { color: var(--day-ink); font-weight: 700; }
+  dialog.modal[data-theme] .facts { background: #fff; box-shadow: 0 2px 10px rgba(30,30,60,.07); }
+  dialog.modal[data-theme] .facts dt { color: var(--muted); }
+  dialog.modal[data-theme] h5 { color: var(--day-ink); }
+  dialog.modal[data-theme] .chip {
+    background: linear-gradient(120deg, var(--day-strong), var(--day-grad)); color: #fff; border: 0; font-weight: 700;
+  }
+  dialog.modal[data-theme^="db-"] .chip { box-shadow: inset 0 0 0 1px rgba(232, 207, 154, .75); }   /* 杜拜：香檳金細框 */
+  dialog.modal[data-theme] .chip:hover { filter: brightness(1.08); }
+
+  /* ===== 主視覺照片帶 ===== */
+  .part-banner { position: relative; height: clamp(170px, 30vh, 280px); overflow: hidden; background: #3a2a1a; }
+  #dubai .part-banner { background: #0f2236; }
+  .part-banner .pb-img { position: absolute; inset: 0; background: center / cover no-repeat; }
+  .part-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 35%, var(--bg)); transition: background .6s; }
+  .part-banner .pb-tag {
+    position: absolute; z-index: 1; right: 16px; bottom: 14px; font-size: .78rem; font-weight: 700; color: #fff;
+    padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.38); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.25);
+  }
+  .part-banner .pb-tag:empty { display: none; }
+  .part-banner .pb-tag::before { content: "📍 "; }
+  .part-banner + .wrap header.hero { padding-top: 18px; }
+
+  /* ===== 轉場：卡片放大（共享元素 selected-part）＋其餘畫面景深退後 ===== */
+  ::view-transition-group(selected-part) { animation-duration: .75s; animation-timing-function: cubic-bezier(.3,.7,.15,1); z-index: 50; }
+  ::view-transition-old(selected-part), ::view-transition-new(selected-part) { height: 100%; object-fit: cover; overflow: clip; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: cubic-bezier(.3,.7,.15,1); }
+  html[data-vt="expand"]::view-transition-old(root)   { animation: depth-dim .9s cubic-bezier(.4,0,.2,1) both; }   /* 首頁退後但不消失，讓遮罩切開它 */
+  html[data-vt="expand"]::view-transition-new(root)   { animation: none; }               /* 新頁由幾何遮罩擴散揭開（JS） */
+  html[data-vt="collapse"]::view-transition-old(root) { animation: none; z-index: 2; }    /* 舊頁收縮回卡片中心（JS） */
+  html[data-vt="collapse"]::view-transition-new(root) { animation: depth-undim .9s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes depth-dim   { to   { opacity: .4; transform: scale(.94); filter: blur(4px); } }
+  @keyframes depth-undim { from { opacity: .4; transform: scale(.94); filter: blur(4px); } }
+  html[data-vt="slide-fwd"]::view-transition-old(root)  { animation: slide-out-left .55s cubic-bezier(.5,0,.2,1) both; }
+  html[data-vt="slide-fwd"]::view-transition-new(root)  { animation: slide-in-right .55s cubic-bezier(.5,0,.2,1) both; }
+  html[data-vt="slide-back"]::view-transition-old(root) { animation: slide-out-right .55s cubic-bezier(.5,0,.2,1) both; }
+  html[data-vt="slide-back"]::view-transition-new(root) { animation: slide-in-left .55s cubic-bezier(.5,0,.2,1) both; }
+  @keyframes depth-out    { to   { opacity: 0; transform: scale(.92); filter: blur(6px); } }
+  @keyframes depth-in     { from { opacity: 0; transform: scale(.92); filter: blur(6px); } }
+  @keyframes fade-up-in   { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes fade-down-out{ to   { opacity: 0; transform: translateY(18px); } }
+  @keyframes slide-out-left  { to   { transform: translateX(-100%); } }
+  @keyframes slide-in-right  { from { transform: translateX(100%); } }
+  @keyframes slide-out-right { to   { transform: translateX(100%); } }
+  @keyframes slide-in-left   { from { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
 </style>
 </head>
 <body data-view="home">
@@ -269,15 +587,21 @@
   <header class="landing">
     <div class="eyebrow">Egypt · Dubai · 14 Days</div>
     <h1>埃及 9 天 + 杜拜 5 天旅遊指南</h1>
-    <p>行程分兩段：先走埃及開羅、尼羅河谷與紅海，再從開羅飛往杜拜，串聯阿布達比。點選任一欄進入該段行程。</p>
+    <p>從埃及出發，展開古埃及文明探索之旅；</p> <p>穿梭杜拜、阿布達比，綜覽阿拉伯古、今文化衝擊。</p>
     <div class="parts">
-      <a class="part-card eg" href="#egypt" data-cover="pyramids">
+      <a class="part-card eg" href="#egypt" data-slides="pyramids,abusimbel,karnak,reef">
+        <div class="slides" aria-hidden="true"></div>
+        <div class="fx fx-eg" aria-hidden="true"><i class="sun"></i><i class="sand s1"></i><i class="sand s2"></i><i class="haze"></i></div>
+        <span class="cover-tag" aria-hidden="true"></span>
         <span class="num">PART 1 · 9 DAYS</span>
         <b>埃及</b>
         <span class="sub">開羅・吉薩・路克索・亞斯文・阿布辛貝・沙姆沙伊赫</span>
         <span class="go">進入埃及行程</span>
       </a>
-      <a class="part-card db" href="#dubai" data-cover="burjkhalifa">
+      <a class="part-card db" href="#dubai" data-slides="burjkhalifa,motf,grandmosque,burjalarab">
+        <div class="slides" aria-hidden="true"></div>
+        <div class="fx fx-db" aria-hidden="true"><i class="lattice"></i><i class="lights l1"></i><i class="lights l2"></i><i class="glint"></i></div>
+        <span class="cover-tag" aria-hidden="true"></span>
         <span class="num">PART 2 · 5 DAYS</span>
         <b>杜拜與阿布達比</b>
         <span class="sub">舊城市集・未來博物館・羅浮宮與大清真寺・棕櫚島海濱</span>
@@ -297,11 +621,13 @@
 
 <!-- ===================== Part 1：埃及 ===================== -->
 <section class="part" id="egypt">
+<div class="part-banner" id="egypt-banner" aria-hidden="true"><div class="pb-img"></div><span class="pb-tag"></span></div>
 <div class="wrap">
-  <header class="hero">
+  <header class="hero" data-zone="1">
     <div class="eyebrow">Part 1 · Egypt · 9 Days</div>
     <h2 class="title">埃及 9 天旅遊指南</h2>
-    <p>開羅進出，串聯吉薩金字塔、路克索東西岸、亞斯文、阿布辛貝與紅海沙姆沙伊赫。點選任一景點或「查看當日行程」，即可開啟深度導覽。</p>
+    <p>從開羅開啟吉薩金字塔、路克索東西岸、亞斯文、阿布辛貝的文物探索
+    <p>在沙姆沙伊赫的懸崖酒吧俯瞰海天一色的紅海。</p>
     <div class="overview">
       <div class="panel map-panel">
         <h2>🗺️ 跨城交通動線圖 <small>含序號與耗時</small></h2>
@@ -357,12 +683,12 @@
         </div>
       </div>
       <div class="panel">
-        <h2>⏱️ 每日行程與移動節奏 <small>點選任一天看詳細行程</small></h2>
+        <h2>⏱️ 行程總覽與移動節奏 <small>點選任一天看詳細行程・上下捲動</small></h2>
         <div class="legend"><span><i style="background:var(--flight)"></i>搭機日</span><span><i style="background:var(--drive)"></i>長途專車日</span><span><i style="background:var(--sea)"></i>紅海日</span></div>
         <div class="day-mini-list">
           <button type="button" class="day-mini-card" data-day="eg-1">
             <span class="day-mini-title">Day 1：抵達開羅 ➔ 老城巡禮 ➔ 吉薩</span>
-            <span class="day-mini-desc">薩拉丁城堡、哈利利市集、金字塔日落景觀 (宿吉薩)</span>
+            <span class="day-mini-desc">10:25 抵達；哈利利市集、薩拉丁城堡、金字塔夜景 (宿吉薩)</span>
           </button>
           <button type="button" class="day-mini-card" data-day="eg-2">
             <span class="day-mini-title">Day 2：吉薩精華全日遊</span>
@@ -394,21 +720,26 @@
           </button>
           <button type="button" class="day-mini-card flight" data-day="eg-9">
             <span class="day-mini-title">Day 9：舊埃及博物館 (百年老館) ➔ 機場專車送機</span>
-            <span class="day-mini-desc">解放廣場舊埃及博物館、哈利利老街採買；專車前往機場搭乘 17:25 班機飛往杜拜</span>
+            <span class="day-mini-desc">解放廣場舊埃及博物館、哈利利老街午餐採買；專車前往機場搭乘 19:25 EK924 飛往杜拜</span>
           </button>
         </div>
       </div>
     </div>
   </header>
 
+  <div data-zone="2">
   <h2 class="section-h">每日行程 <small>點景點看導覽</small></h2>
   <section class="days" id="eg-days"></section>
+  </div>
 
-  <h2 class="section-h">所有景點 <small>依造訪順序</small></h2>
-  <section class="places" id="eg-places"></section>
+  <details class="places-wrap" id="eg-places-wrap" data-zone="3">
+    <summary><h2 class="section-h">所有景點 <small>依造訪順序</small><span class="toggle-pill" aria-hidden="true"></span></h2></summary>
+    <section class="places" id="eg-places"></section>
+  </details>
+  <p class="places-hint" id="eg-places-hint" data-zone="3">共 <span id="eg-places-count"></span> 處景點，點「顯示」展開瀏覽；也可在每日行程中直接點景點閱讀。</p>
 
-  <h2 class="section-h">旅行要訣</h2>
-  <section class="tips">
+  <h2 class="section-h" data-zone="3">旅行要訣</h2>
+  <section class="tips" data-zone="3">
     <div class="tip">
       <h4>🚗 交通與通行</h4>
       <ul>
@@ -439,42 +770,244 @@
 
 <!-- ===================== Part 2：杜拜 ===================== -->
 <section class="part" id="dubai">
+<div class="part-banner" id="dubai-banner" aria-hidden="true"><div class="pb-img"></div><span class="pb-tag"></span></div>
 <div class="wrap">
-  <header class="hero">
+  <header class="hero" data-zone="1">
     <div class="eyebrow">Part 2 · Dubai &amp; Abu Dhabi · 5 Days</div>
     <h2 class="title">杜拜與阿布達比 5 天旅遊指南</h2>
-    <p>埃及 Day 9 傍晚從開羅飛抵杜拜。深度入內未來博物館、AYA Universe、阿布達比羅浮宮與大清真寺；哈里發塔、帆船飯店、黃金相框等天價地標採公共區與沙灘免費遠觀。</p>
-    <div class="route" aria-label="路線">
-      <span class="stop">舊城與黃金相框</span>→<span class="stop">未來博物館與水舞</span>→<span class="stop">阿布達比雙地標</span>→<span class="stop">AYA 光影樂園</span>→<span class="stop">海濱奢華遠觀與藍水島</span>
-    </div>
+     <p>深度探索未來博物館、AYA Universe、阿布達比羅浮宮、古根漢與大清真寺</p>
+    <p>遠眺哈里發塔、帆船飯店、酋長皇宮飯店等千金地標。</p>
     <div class="legend">
       <span><i style="background:var(--culture)"></i>文化歷史</span>
       <span><i style="background:var(--future)"></i>未來科技</span>
       <span><i style="background:var(--abudhabi)"></i>阿布達比專車</span>
       <span><i style="background:var(--coast)"></i>海濱度假</span>
     </div>
+    <div class="overview">
+      <div class="panel map-panel skyline-panel">
+        <h2>🌃 地標天際線動線圖 <small>由西到東・數字為第幾天・含交通耗時</small></h2>
+        <div class="map-container">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 540" role="img" aria-label="杜拜與阿布達比地標天際線動線圖">
+            <defs>
+              <filter id="db-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+              </filter>
+              <marker id="db-arrow-gold" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d9b97a"/>
+              </marker>
+              <marker id="db-arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#e57373"/>
+              </marker>
+              <pattern id="db-frame-mesh" width="7" height="7" patternUnits="userSpaceOnUse">
+                <path d="M 0 3.5 L 3.5 0 L 7 3.5 L 3.5 7 Z" fill="none" stroke="#d9b97a" stroke-width=".5" opacity=".5"/>
+              </pattern>
+            </defs>
+
+            <g fill="#d9b97a" opacity=".4">
+              <circle cx="30" cy="40" r="1.1"/><circle cx="140" cy="24" r=".8"/><circle cx="300" cy="90" r="1.2"/><circle cx="470" cy="30" r=".9"/>
+              <circle cx="560" cy="130" r="1.1"/><circle cx="60" cy="150" r=".8"/><circle cx="250" cy="20" r="1"/><circle cx="520" cy="200" r=".8"/>
+            </g>
+            <path d="M 520 52 A 22 22 0 1 0 538 88 A 18 18 0 1 1 520 52 Z" fill="#e8cf9a" opacity=".85" filter="url(#db-glow)"/>
+
+            <g fill="#162438" opacity=".7">
+              <rect x="172" y="350" width="16" height="80"/><rect x="335" y="318" width="18" height="112"/><rect x="420" y="330" width="20" height="100"/>
+              <rect x="500" y="352" width="18" height="78"/>
+            </g>
+
+            <line x1="0" y1="430" x2="600" y2="430" stroke="#2a4060" stroke-width="1.6"/>
+            <path d="M 14 452 Q 44 448 74 452 T 134 452 M 230 470 Q 270 466 310 470 M 390 458 Q 430 454 470 458 M 120 500 Q 160 496 200 500" stroke="#1d2e45" stroke-width="1.3" fill="none"/>
+            <line x1="186" y1="300" x2="186" y2="520" stroke="#2f4260" stroke-width="1" stroke-dasharray="3,4"/>
+
+            <!-- ④ 謝赫扎耶德大清真寺 -->
+            <g>
+              <rect x="34" y="388" width="122" height="42" class="arch-fill" stroke-width="1.2"/>
+              <g class="arch-fine">
+                <path d="M 40 430 V 410 Q 46 403 52 410 V 430 M 56 430 V 410 Q 62 403 68 410 V 430 M 122 430 V 410 Q 128 403 134 410 V 430 M 138 430 V 410 Q 144 403 150 410 V 430"/>
+                <path d="M 78 430 V 404 Q 95 390 112 404 V 430"/>
+                <line x1="34" y1="398" x2="156" y2="398"/>
+              </g>
+              <path d="M 74 388 Q 95 332 116 388 Z" class="arch-fill" stroke-width="1.3"/>
+              <path d="M 82 388 Q 95 352 108 388" class="arch-fine" fill="none"/>
+              <line x1="95" y1="342" x2="95" y2="326" stroke="#d9b97a" stroke-width="1.2"/>
+              <circle cx="95" cy="324" r="1.6" fill="#d9b97a"/>
+              <path d="M 46 388 Q 58 360 70 388 Z" class="arch-fill" stroke-width="1"/>
+              <path d="M 120 388 Q 132 360 144 388 Z" class="arch-fill" stroke-width="1"/>
+              <g class="arch-fill" stroke-width="1">
+                <path d="M 36 388 Q 41 378 46 388 Z"/><path d="M 144 388 Q 149 378 154 388 Z"/>
+              </g>
+              <g stroke-width="1.2">
+                <path d="M 18 430 L 21 296 L 27 296 L 30 430 Z" class="arch-fill"/>
+                <rect x="19" y="286" width="10" height="10" class="arch-fill"/>
+                <path d="M 20 286 L 24 268 L 28 286 Z" fill="#d9b97a"/>
+                <path d="M 160 430 L 163 296 L 169 296 L 172 430 Z" class="arch-fill"/>
+                <rect x="161" y="286" width="10" height="10" class="arch-fill"/>
+                <path d="M 162 286 L 166 268 L 170 286 Z" fill="#d9b97a"/>
+                <g class="arch-fine"><line x1="21" y1="340" x2="27" y2="340"/><line x1="163" y1="340" x2="169" y2="340"/></g>
+              </g>
+              <text x="95" y="478" class="sk-t">大清真寺</text>
+              <text x="95" y="496" class="sk-s">羅浮宮・古根漢</text>
+            </g>
+
+            <!-- ⑤ 帆船飯店 + 杜拜之眼 -->
+            <g>
+              <line x1="208" y1="222" x2="208" y2="430" stroke="#d9b97a" stroke-width="2"/>
+              <path d="M 208 240 Q 266 290 258 430 L 208 430 Z" class="arch-fill" stroke-width="1.4"/>
+              <g class="arch-fine">
+                <path d="M 208 240 Q 250 300 244 430" fill="none"/>
+                <line x1="208" y1="282" x2="248" y2="296"/><line x1="208" y1="322" x2="256" y2="338"/><line x1="208" y1="364" x2="258" y2="380"/>
+                <line x1="208" y1="404" x2="258" y2="416"/>
+              </g>
+              <line x1="194" y1="268" x2="214" y2="268" stroke="#d9b97a" stroke-width="1.8"/>
+              <circle cx="196" cy="268" r="3" class="arch-fill" stroke-width="1"/>
+            </g>
+            <g>
+              <circle cx="306" cy="350" r="54" class="arch-line" stroke-width="1.4"/>
+              <circle cx="306" cy="350" r="48" class="arch-line arch-fine"/>
+              <g class="arch-fine">
+                <line x1="306" y1="296" x2="306" y2="404"/><line x1="252" y1="350" x2="360" y2="350"/>
+                <line x1="268" y1="312" x2="344" y2="388"/><line x1="268" y1="388" x2="344" y2="312"/>
+                <line x1="285" y1="300" x2="327" y2="400"/><line x1="285" y1="400" x2="327" y2="300"/>
+                <line x1="256" y1="329" x2="356" y2="371"/><line x1="256" y1="371" x2="356" y2="329"/>
+              </g>
+              <circle cx="306" cy="350" r="8" class="arch-fill" stroke-width="1.2"/>
+              <path d="M 290 430 L 306 350 L 322 430" stroke="#d9b97a" stroke-width="2" fill="none"/>
+              <text x="262" y="478" class="sk-t">帆船飯店</text>
+              <text x="262" y="496" class="sk-s">杜拜之眼・藍水島</text>
+            </g>
+
+            <!-- ② 哈里發塔 + 未來博物館 -->
+            <g>
+              <path d="M 384 430 L 384 322 L 387 322 L 387 258 L 390 258 L 390 196 L 393 196 L 393 130 L 395 130 L 395 62 L 398 62 L 398 130 L 400 130 L 400 196 L 403 196 L 403 258 L 406 258 L 406 322 L 409 322 L 409 430 Z" class="arch-fill" stroke-width="1.3"/>
+              <line x1="396.5" y1="62" x2="396.5" y2="34" stroke="#d9b97a" stroke-width="1.4" filter="url(#db-glow)"/>
+              <circle cx="396.5" cy="33" r="1.5" fill="#fff"/>
+              <g class="arch-fine">
+                <line x1="396.5" y1="62" x2="396.5" y2="430"/>
+                <line x1="384" y1="376" x2="409" y2="376"/><line x1="387" y1="290" x2="406" y2="290"/>
+                <line x1="390" y1="226" x2="403" y2="226"/><line x1="393" y1="164" x2="400" y2="164"/><line x1="395" y1="96" x2="398" y2="96"/>
+              </g>
+            </g>
+            <g>
+              <ellipse cx="404" cy="404" rx="38" ry="25" class="arch-fill" stroke-width="1.5"/>
+              <ellipse cx="410" cy="404" rx="17" ry="11" fill="#0d1726" stroke="#d9b97a" stroke-width="1.3"/>
+              <g class="arch-fine" fill="none">
+                <path d="M 372 402 Q 380 392 388 401 T 400 394 M 376 412 Q 386 419 397 412 M 427 395 Q 434 401 440 395 M 422 414 Q 432 419 438 410"/>
+              </g>
+              <circle cx="383" cy="397" r="1" fill="#d9b97a"/><circle cx="433" cy="406" r="1" fill="#d9b97a"/>
+              <text x="398" y="478" class="sk-t">哈里發塔</text>
+              <text x="398" y="496" class="sk-s">未來博物館</text>
+            </g>
+
+            <!-- ③ WAFI 金字塔（AYA） -->
+            <g>
+              <path d="M 446 430 L 486 362 L 526 430 Z" class="arch-fill" stroke-width="1.3"/>
+              <g class="arch-fine">
+                <line x1="486" y1="362" x2="486" y2="430"/>
+                <line x1="458" y1="410" x2="514" y2="410"/><line x1="469" y1="391" x2="503" y2="391"/><line x1="478" y1="376" x2="494" y2="376"/>
+                <line x1="446" y1="430" x2="503" y2="391"/><line x1="526" y1="430" x2="469" y2="391"/>
+              </g>
+              <rect x="481" y="418" width="10" height="12" class="arch-fill" stroke-width=".8"/>
+              <text x="486" y="478" class="sk-t">AYA 光影</text>
+              <text x="486" y="496" class="sk-s">WAFI・地球村</text>
+            </g>
+
+            <!-- ① 黃金相框 + Abra 木船 -->
+            <g>
+              <rect x="532" y="262" width="62" height="168" class="arch-fill" stroke-width="1.5"/>
+              <rect x="545" y="275" width="36" height="142" fill="#0d1726" stroke="#d9b97a" stroke-width="1.2"/>
+              <rect x="532" y="262" width="62" height="13" fill="url(#db-frame-mesh)"/>
+              <rect x="532" y="417" width="62" height="13" fill="url(#db-frame-mesh)"/>
+              <rect x="532" y="275" width="13" height="142" fill="url(#db-frame-mesh)"/>
+              <rect x="581" y="275" width="13" height="142" fill="url(#db-frame-mesh)"/>
+              <g transform="translate(528, 436)">
+                <path d="M 2 10 Q 32 20 64 10 L 60 16 Q 32 24 6 16 Z" class="arch-fill" stroke-width="1.1"/>
+                <path d="M 14 10 L 14 2 L 52 2 L 52 10" stroke="#d9b97a" stroke-width=".9" fill="none"/>
+                <line x1="10" y1="2" x2="56" y2="2" stroke="#d9b97a" stroke-width="1.2"/>
+              </g>
+              <text x="563" y="478" class="sk-t">黃金相框</text>
+              <text x="563" y="496" class="sk-s">舊城・木船</text>
+            </g>
+
+            <!-- 動線與交通標籤 -->
+            <path d="M 556 238 Q 520 100 412 24" fill="none" stroke="#d9b97a" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#db-arrow-gold)"/>
+            <rect x="468" y="112" width="74" height="20" rx="4" fill="#1b2a42" stroke="#d9b97a" stroke-width=".8"/>
+            <text x="505" y="126" class="sk-l" fill="#e8cf9a">捷運 15 分</text>
+
+            <path d="M 406 26 Q 470 180 482 326" fill="none" stroke="#d9b97a" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#db-arrow-gold)"/>
+            <rect x="416" y="200" width="80" height="20" rx="4" fill="#1b2a42" stroke="#d9b97a" stroke-width=".8"/>
+            <text x="456" y="214" class="sk-l" fill="#e8cf9a">計程車 15 分</text>
+
+            <path d="M 472 338 Q 300 160 112 280" fill="none" stroke="#e57373" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#db-arrow-red)"/>
+            <rect x="236" y="250" width="92" height="20" rx="4" fill="#3b1d22" stroke="#e57373" stroke-width=".8"/>
+            <text x="282" y="264" class="sk-l" fill="#fca5a5">專車 1.5h 去程</text>
+
+            <path d="M 100 276 Q 120 170 218 196" fill="none" stroke="#e57373" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#db-arrow-red)"/>
+            <rect x="40" y="150" width="92" height="20" rx="4" fill="#3b1d22" stroke="#e57373" stroke-width=".8"/>
+            <text x="86" y="164" class="sk-l" fill="#fca5a5">專車 1.5h 返程</text>
+
+            <g font-size="13" font-weight="800" text-anchor="middle">
+              <circle cx="563" cy="246" r="12" fill="#cf7c54" stroke="#fff" stroke-width="2"/><text x="563" y="251" fill="#fff">1</text>
+              <circle cx="396" cy="16" r="12" fill="#4db6ac" stroke="#fff" stroke-width="2"/><text x="396" y="21" fill="#0b1320">2</text>
+              <circle cx="486" cy="344" r="12" fill="#4db6ac" stroke="#fff" stroke-width="2"/><text x="486" y="349" fill="#0b1320">3</text>
+              <circle cx="95" cy="290" r="12" fill="#e57373" stroke="#fff" stroke-width="2"/><text x="95" y="295" fill="#fff">4</text>
+              <circle cx="232" cy="204" r="12" fill="#64b5f6" stroke="#fff" stroke-width="2"/><text x="232" y="209" fill="#0b1320">5</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>⏱️ 行程總覽與移動節奏 <small>點選任一天看詳細行程・上下捲動</small></h2>
+        <div class="day-mini-list">
+          <button type="button" class="day-mini-card culture" data-day="db-1">
+            <span class="day-mini-title">Day 1：舊城歷史穿越 ➔ 濱水市集巡禮</span>
+            <span class="day-mini-desc">阿法赫蒂風塔街區、Al Seef 濱水步道、Abra 木船橫渡杜拜灣、黃金香料市集、黃金相框夕陽 (00:40 抵達；宿杜拜市中心，連住 4 晚)</span>
+          </button>
+          <button type="button" class="day-mini-card future" data-day="db-2">
+            <span class="day-mini-title">Day 2：未來科技探索 ➔ 摩天水舞燈光秀 (捷運 15 分)</span>
+            <span class="day-mini-desc">未來博物館入內參觀、杜拜購物中心水族館巨幕、哈里發塔廣場水舞秀 (續住)</span>
+          </button>
+          <button type="button" class="day-mini-card future" data-day="db-3">
+            <span class="day-mini-title">Day 3：AYA ➔ 棕櫚島 ➔ 奇蹟花園 ➔ 地球村 (計程車)</span>
+            <span class="day-mini-desc">AYA Universe 沉浸展廳；棕櫚島 The Pointe 午餐、長廊望亞特蘭蒂斯；下午奇蹟花園，晚上地球村 (後兩者冬春季限定，續住)</span>
+          </button>
+          <button type="button" class="day-mini-card abudhabi" data-day="db-4">
+            <span class="day-mini-title">Day 4：杜拜 ➔ 阿布達比 (專車 1.5h・留宿)</span>
+            <span class="day-mini-desc">大清真寺晨間入內、羅浮宮「光之雨」、酋長皇宮拍照；傍晚清真寺外日落藍光，Al Qana 晚餐、總統府燈光秀、皇宮夜景 (宿阿布達比)</span>
+          </button>
+          <button type="button" class="day-mini-card coast" data-day="db-5">
+            <span class="day-mini-title">Day 5：古根漢 ➔ 杜拜海濱 (專車 1.5h) ➔ 深夜機場</span>
+            <span class="day-mini-desc">古根漢開館即入；藍水島、朱美拉海灘帆船飯店日落、古堡市集晚餐；深夜搭 12/3 03:05 EK384 (國慶日)</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </header>
 
+  <div data-zone="2">
   <h2 class="section-h">每日行程 <small>點景點看導覽</small></h2>
   <section class="days" id="db-days"></section>
+  </div>
 
-  <h2 class="section-h">所有景點 <small>依造訪順序</small></h2>
-  <section class="places" id="db-places"></section>
+  <details class="places-wrap" id="db-places-wrap" data-zone="3">
+    <summary><h2 class="section-h">所有景點 <small>依造訪順序</small><span class="toggle-pill" aria-hidden="true"></span></h2></summary>
+    <section class="places" id="db-places"></section>
+  </details>
+  <p class="places-hint" id="db-places-hint" data-zone="3">共 <span id="db-places-count"></span> 處景點，點「顯示」展開瀏覽；也可在每日行程中直接點景點閱讀。</p>
 
-  <h2 class="section-h">旅行要訣</h2>
-  <section class="tips">
+  <h2 class="section-h" data-zone="3">旅行要訣</h2>
+  <section class="tips" data-zone="3">
     <div class="tip">
       <h4>🎟️ 門票預約策略</h4>
       <ul>
         <li>未來博物館（Museum of the Future）強烈建議提前 2～4 週於官網預約時段，現場幾乎無當日票。</li>
-        <li>謝赫扎耶德大清真寺免費開放，但必須提前至官方網站取得入場預約 QR Code。</li>
-        <li>阿布達比羅浮宮週一休館，若行程逢週一請適度對調 Day 2 與 Day 3。</li>
+        <li>謝赫扎耶德大清真寺遊客 10 AED，須提前至官網預約；週五 11:30–14:30 不開放參觀。</li>
+        <li>阿布達比羅浮宮週一休館：本行程 Day 4 為 12/1 (三)，正常開放。Day 5 (12/2) 是阿聯國慶日 (Eid Al Etihad)，古根漢與海灘人潮多，建議 10:00 開館即入。</li>
+        <li>住宿安排：11/28 00:40 抵達，杜拜飯店從 11/27 訂起連住 4 晚 (12/1 退房)；12/1 阿布達比住一晚；12/2 退房後行李放專車上，深夜去機場搭 12/3 03:05 EK384，可在商務艙貴賓室休息（包車請講明全日含行李）。</li>
       </ul>
     </div>
     <div class="tip">
       <h4>👗 著裝與禮儀規範</h4>
       <ul>
-        <li>大清真寺安檢嚴格：女性需著長袖長褲/長裙並完全包裹頭髮；男性不得著無袖背心或膝上短褲。</li>
+        <li>大清真寺安檢嚴格：女性需著寬鬆及踝長袖並完全包裹頭髮；男性長褲須過踝、不得穿無袖。現場已不出借長袍，旁邊 Souq Al Jami 可購買 (約 45 AED)。</li>
         <li>商場與室內場館冷氣極強，建議常備輕薄防風外套。</li>
         <li>公共沙灘遠拍帆船飯店穿著輕鬆即可，但進入市集與清真寺請尊重伊斯蘭風俗。</li>
       </ul>
@@ -490,7 +1023,7 @@
   
   </section>
 
-  <footer>
+  <footer data-zone="3">
     埃及：票價為 2026 年 4 月起外國成人票價 (EGP)；開放時間依季節與齋戒月調整，出發前請至 egymonuments.gov.eg 確認。<br>
     杜拜與阿布達比：門票與開放資訊以各景點官方最新公布為準。<br>
     圖片來源：Wikimedia Commons / Wikipedia，作者與授權條款請見各圖說連結的原始檔案頁。
@@ -748,8 +1281,8 @@ const DB_PLACES = {
     img: 'Louvre_Abu_Dhabi_(40328954751).jpg',
     cap: 'Jean Nouvel 設計的幾何編織穹頂與「光之雨」',
     desc: '座落於海上的世界級文化奇觀。由普立茲克建築獎大師 Jean Nouvel 設計，巨大的金屬編織穹頂讓陽光穿透灑下「光之雨」效果。館內常設展突破地域限制，以時間軸呈現跨文明藝術交會。',
-    tips: ['週一休館！展廳與穹頂水岸合計建議停留 2.5～3 小時。', '可先下載官方 App 聆聽多語言語音導覽，展館出口的水岸咖啡座非常適合拍照。'],
-    hours: '10:00–20:30 (週一休館)', fee: '約 70 AED (18歲以下免費)'
+    tips: ['週一休館！展廳與穹頂水岸合計建議停留 2～3 小時。', '同區的古根漢阿布達比 (2026/12 開幕) 有館際免費接駁車。', '可先下載官方 App 聆聽多語言語音導覽，展館出口的水岸咖啡座非常適合拍照。'],
+    hours: '展廳 10:00–18:30；週五至週日至 20:30 (週一休館)', fee: '約 70 AED (18歲以下免費)'
   },
   emiratespalace: {
     name: '酋長皇宮飯店 (外觀遠觀)', en: 'Emirates Palace (Exterior)', area: '阿布達比濱海區',
@@ -757,7 +1290,7 @@ const DB_PLACES = {
     img: 'Emirates_Palace_Abu_Dhabi_(38547285515).jpg',
     cap: '耗資三十億美元打造的八星級奢華阿拉伯宮殿',
     desc: '耗資 30 億美元打造的八星級極致奢華宮殿飯店。外觀採用傳統阿拉伯砂岩圓頂與大理石拱門，展現古典皇家氣派。專車經過濱海大道時可在外圍拍攝全景，感受阿聯酋首都的宏偉風範。',
-    tips: ['如無內部金箔咖啡訂位或住宿預約，於正門外大道取景最能拍出氣派的宮殿全貌。'],
+    tips: ['如無內部金箔咖啡訂位或住宿預約，於正門外大道取景最能拍出氣派的宮殿全貌。', '入夜後整座宮殿打燈最上相；本行程 Day 4 羅浮宮後先拍白天外觀，晚上看完隔壁總統府燈光秀再看夜間打燈。'],
     hours: '外觀全天可見', fee: '外圍遠觀免費'
   },
   grandmosque: {
@@ -766,8 +1299,24 @@ const DB_PLACES = {
     img: 'Sheikh_Zayed_Grand_Mosque_front.jpg',
     cap: '純白大理石、鍍金水晶吊燈與全球最大手工地毯',
     desc: '被譽為全球最美的清真寺之一。由漢白玉大理石建造，擁有 82 座圓頂、千根貝殼雕刻廊柱、24K 鍍金施華洛世奇水晶吊燈，以及世界最大的單塊手工波斯地毯。日落與入夜藍光倒映在水池中宛如仙境。',
-    tips: ['完全免費參觀，但務必提前至官方網站完成預約取得 QR Code。', '著裝規範極為嚴格：女性需遮蔽全身與頭髮，男性不得露膝露肩。', '建議日落前 1 小時進場，可一次飽覽金色夕陽與深藍夜景。'],
-    hours: '09:00–22:00 (週五下午有宗教活動)', fee: '免費 (需預約)'
+    tips: ['2026 年 9 月起遊客收費 10 AED，仍需事先上官網預約。', '著裝規範極為嚴格：女性需遮蔽頭髮、穿寬鬆及踝長袖；男性長褲過踝。清真寺已不再出借長袍，可在旁邊 Souq Al Jami 購買 (約 45 AED)。', '早上入內人少、光線柔和；日落與入夜藍光可在寺外倒影池與外圍欣賞。', '免費導覽：每日 11:00、13:00、17:00 (週五僅 11:00、17:00)。'],
+    hours: '週六至週四 09:00–20:30；週五 09:00–11:30、14:30–20:30', fee: '遊客 10 AED (需預約)'
+  },
+  guggenheim: {
+    name: '古根漢阿布達比', en: 'Guggenheim Abu Dhabi', area: '阿布達比 (Saadiyat Island)',
+    wiki: ['Guggenheim_Abu_Dhabi'],
+    cap: 'Frank Gehry 設計的錐形群聚建築',
+    desc: '籌備近二十年、2026 年 12 月 11 日開幕的古根漢第七座、也是規模最大的美術館。由已故建築大師 Frank Gehry 設計，十座巨型錐體兼作遮陽與自然通風，28 間展廳環繞中央中庭，收藏 80 多國、500 多位藝術家的現當代作品。',
+    tips: ['必看：村上隆 7 公尺高《Tongari-kun》、Basquiat 畫作、Louise Bourgeois 裝置，以及阿聯酋藝術家 Hassan Sharif 的 70 多件作品。', '與羅浮宮同在薩迪亞特文化區，館際免費接駁車 10:00 起每 30 分鐘一班。', '剛開幕人潮多，建議先在官網買票；最後入場為閉館前 1 小時。'],
+    hours: '週一至週四 10:00–18:30；週五至週日 10:00–22:00', fee: '70 AED (18 歲以下免費)'
+  },
+  qasralwatan: {
+    name: '總統府 Qasr Al Watan (燈光秀)', en: 'Qasr Al Watan – Palace in Motion', area: '阿布達比 (濱海大道西端)',
+    wiki: ['Qasr_Al_Watan'],
+    cap: '白色花崗岩與金色圓頂的阿聯酋總統府',
+    desc: '仍在使用中的阿聯酋總統府，白色花崗岩與石灰岩外牆配上 37 公尺高的中央圓頂，室內大廳以金箔與幾何紋樣裝飾。每晚在宮殿外牆上演「Palace in Motion」光雕投影秀，以聲光講述阿聯酋的歷史與治國理念。',
+    tips: ['燈光秀票只看表演；白天參觀宮殿要另買一般門票。', '場次時間每月更新，請先查官網 Opening Hours 並提前 30 分鐘到場（依容量控管入場）。', '就在酋長皇宮飯店旁邊，看完可直接接續皇宮夜景。'],
+    hours: 'Palace in Motion 每晚演出 (場次以官網每月公告為準)', fee: '需另購燈光秀門票 (以官網為準)'
   },
   aya: {
     name: 'AYA Universe 光影主題樂園', en: 'AYA Universe', area: '奧德梅薩 (WAFI City Mall)',
@@ -778,14 +1327,22 @@ const DB_PLACES = {
     tips: ['全室內吹冷氣，不受外部烈日影響，建議停留約 1.5～2 小時。', '穿著淺色或白色服裝，拍照時的投影反射效果最驚豔。'],
     hours: '週日至週四 10:00–22:00 / 週五週六至 24:00', fee: '約 135 AED'
   },
+  miraclegarden: {
+    name: '杜拜奇蹟花園', en: 'Dubai Miracle Garden', area: '杜拜樂園區 (Al Barsha South)',
+    wiki: ['Dubai_Miracle_Garden'],
+    cap: '以上億朵花打造的愛心隧道與巨型花藝造型',
+    desc: '全球最大的天然花園之一，每年冬季以超過 1.5 億朵花布置成愛心隧道、童話城堡與等比例阿聯酋航空 A380 等巨型造型，第 15 季（2026–27）另有每週主題活動。',
+    tips: ['冬季限定（約 10 月至隔年 5 月），夏季休園。', '下午光線柔和、溫度舒適；地球村就在附近，可直接接續。'],
+    hours: '每日 09:00–21:00 (最後入場 20:30)', fee: '100 AED'
+  },
   globalvillage: {
     name: '地球村 (季節限定夜間體驗)', en: 'Global Village', area: '杜拜樂園區 (Dubailand)',
     wiki: ['Global_Village_(Dubai)'],
     img: 'Global_Village_Dubai_2016.jpg',
     cap: '集結 70 多國文化縮影與特色市集的夜間嘉年華',
     desc: '超大規模的戶外文化狂歡世界。將全球 70 多個國家的代表地標縮影（埃及金字塔、土耳其圓頂、印度泰姬瑪哈陵等）打造成宏偉展館，夜晚燈火通明，匯集各國平價小吃、民俗街頭藝人與紀念市集。',
-    tips: ['季節限定：通常僅在每年 10 月至隔年 4/5 月夜間營運。', '門票僅約 25–30 AED，是杜拜物價最親民、夜間氣氛最熱鬧的景點。非開放季節可改至 Alserkal Avenue 藝文區。'],
-    hours: '16:00–24:00 (冬春季限定)', fee: '約 25–30 AED'
+    tips: ['季節限定：第 31 季 2026/10/14 開幕，營運至 2027 年 5 月。', '門票僅約 25–30 AED，是杜拜物價最親民、夜間氣氛最熱鬧的景點。非開放季節可改至 Alserkal Avenue 藝文區。'],
+    hours: '16:00–24:00 (週末至 01:00，冬春季限定)', fee: '約 25–30 AED'
   },
   burjalarab: {
     name: '帆船飯店 (公共海灘遠觀)', en: 'Burj Al Arab (Beach View)', area: '朱美拉海灘 (Jumeirah Beach)',
@@ -819,40 +1376,41 @@ const DB_PLACES = {
 
 /* ---------- 每日資料 ---------- */
 const EG_DAYS = [
-  { d: 1, type: '', title: '抵達開羅 → 老城巡禮 → 吉薩', stay: '吉薩 (金字塔景觀飯店)', places: ['citadel', 'khan'],
-    plan: [['06:25', '抵達開羅機場，半日包車前往市區，行李放車上'], ['08:00–10:25', '薩拉丁城堡、穆罕默德・阿里清真寺'], ['11:00–16:00', '哈利利市集，薄荷茶與中東烤肉'], ['16:00–17:00', '前往吉薩 (想看日落可 15:30 出發)'], ['傍晚', '入住金字塔景觀飯店，看金字塔日落']] },
-  { d: 2, type: '', title: '吉薩金字塔群與大埃及博物館', stay: '吉薩 (金字塔景觀飯店)', places: ['pyramids', 'gem'],
+  { d: 1, date: '11/19 (五)', type: '', title: '抵達開羅 → 老城巡禮 → 吉薩', stay: '吉薩 (金字塔景觀飯店)', places: ['khan', 'citadel'],
+    plan: [['10:25', '曼谷經杜拜轉機抵達開羅 (EK385 / EK927)；入境後半日包車進市區，行李放車上'], ['12:00–14:30', '哈利利市集與午餐 (週五店家多在中午禮拜後才陸續開門)'], ['14:45–16:45', '薩拉丁城堡、穆罕默德・阿里清真寺 (避開週五中午禮拜；約 17:00 關門)'], ['17:00–18:15', '前往吉薩'], ['晚上', '入住金字塔景觀飯店，看金字塔夜景 (11 月下旬日落約 17:00)']] },
+  { d: 2, date: '11/20 (六)', type: '', title: '吉薩金字塔群與大埃及博物館', stay: '吉薩 (金字塔景觀飯店)', places: ['pyramids', 'gem'],
     plan: [['07:00–11:30', '吉薩高原：三大金字塔 (入內三選一) 與人面獅身像'], ['13:00–18:00', '大埃及博物館：大階梯、圖坦卡門展廳、太陽船']] },
-  { d: 3, type: 'flight', title: '開羅 ✈ 路克索 (東岸)', stay: '路克索東岸飯店', places: ['karnak', 'felucca', 'luxormuseum', 'luxortemple'],
+  { d: 3, date: '11/21 (日)', type: 'flight', title: '開羅 ✈ 路克索 (東岸)', stay: '路克索東岸飯店', places: ['karnak', 'felucca', 'luxormuseum', 'luxortemple'],
     plan: [['07:00–08:00', '埃及航空直飛路克索 (約 1 小時)'], ['上午', '卡納克神殿'], ['14:00–16:00', '飯店休息或逛路克索市集'], ['16:00–17:15', '三桅帆船看尼羅河日落'], ['17:30–18:30', '路克索博物館 (傍晚時段)'], ['19:00–20:30', '路克索神殿夜景']] },
-  { d: 4, type: 'drive', badge: '體力日', title: '路克索西岸 → 康翁波 → 亞斯文', stay: '亞斯文 (尼羅河畔飯店)', places: ['valley', 'hatshepsut', 'habu', 'memnon', 'komombo'],
+  { d: 4, date: '11/22 (一)', type: 'drive', badge: '體力日', title: '路克索西岸 → 康翁波 → 亞斯文', stay: '亞斯文 (尼羅河畔飯店)', places: ['valley', 'hatshepsut', 'habu', 'memnon', 'komombo'],
     plan: [['07:00–13:00', '帝王谷、哈特謝普蘇特神殿、哈布城、門農巨像'], ['13:00–17:00', '專車南下，中停康翁波約 1 小時'], ['17:00–18:00', '抵達亞斯文'], ['傍晚', '尼羅河畔散步、市集喝芒果汁']] },
-  { d: 5, type: 'drive', badge: '體力日', title: '菲萊神殿 → 阿布辛貝聲光秀', stay: '阿布辛貝', places: ['philae', 'abusimbel'],
+  { d: 5, date: '11/23 (二)', type: 'drive', badge: '體力日', title: '菲萊神殿 → 阿布辛貝聲光秀', stay: '阿布辛貝', places: ['philae', 'abusimbel'],
     plan: [['07:00–11:30', '退房，搭小艇參觀菲萊神殿'], ['12:30–16:00', '專車走沙漠公路往阿布辛貝 (約 3.5 小時)'], ['16:30–18:30', '入住、晚餐'], ['20:00 / 21:00', '阿布辛貝聲光秀']] },
-  { d: 6, type: 'flight', badge: '體力日', title: '阿布辛貝日出 → 亞斯文 ✈ 沙姆沙伊赫', stay: '沙姆沙伊赫 (Hadaba 區)', places: ['abusimbel', 'farsha'],
+  { d: 6, date: '11/24 (三)', type: 'flight', badge: '體力日', title: '阿布辛貝日出 → 亞斯文 ✈ 沙姆沙伊赫', stay: '沙姆沙伊赫 (Hadaba 區)', places: ['abusimbel', 'farsha'],
     plan: [['06:00–08:30', '阿布辛貝神殿日出晨景'], ['09:00–12:30', '專車回亞斯文機場 (約 3.5 小時)'], ['15:00–18:10', '亞斯文 → 開羅轉機 → 沙姆沙伊赫 (同一張聯程機票)'], ['19:30–21:30', 'Farsha 懸崖酒吧看夜間點燈']] },
-  { d: 7, type: 'sea', title: '紅海浮潛 → 沙姆沙伊赫 ✈ 開羅', stay: '開羅市區飯店', places: ['reef', 'farsha'],
+  { d: 7, date: '11/25 (四)', type: 'sea', title: '紅海浮潛 → 沙姆沙伊赫 ✈ 開羅', stay: '開羅市區飯店', places: ['reef', 'farsha'],
     plan: [['08:00–11:00', '飯店珊瑚礁海灘 / 棧橋浮潛'], ['15:20–18:00', '再訪 Farsha 看紅海日落'], ['19:00–19:30', '回飯店取行李，前往機場'], ['21:45–22:45', '飛往開羅 (約 1 小時)']] },
-  { d: 8, type: '', title: '薩卡拉 → 皇家木乃伊', stay: '開羅市區飯店', places: ['saqqara', 'nmec'],
+  { d: 8, date: '11/26 (五)', type: '', title: '薩卡拉 → 皇家木乃伊', stay: '開羅市區飯店', places: ['saqqara', 'nmec'],
     plan: [['09:00–12:30', '薩卡拉：階梯金字塔、烏納斯金字塔、貴族墓'], ['14:30–17:00', '國家文明博物館 (皇家木乃伊廳)'], ['晚上', '自由晚餐 (可選尼羅河晚餐遊船)']] },
-  { d: 9, type: 'flight', title: '舊埃及博物館 → 飛往杜拜', stay: '杜拜 (見 Part 2)', places: ['egyptmuseum', 'khan'],
-    plan: [['09:00–12:30', '解放廣場埃及博物館'], ['12:30–13:45', '哈利利老街採買伴手禮'], ['13:45–14:45', '前往開羅國際機場'], ['17:25', '開羅 ✈ 杜拜 (接續 Part 2)']] }
+  { d: 9, date: '11/27 (六)', type: 'flight', title: '舊埃及博物館 → 飛往杜拜', stay: '杜拜 (見 Part 2)', places: ['egyptmuseum', 'khan'],
+    plan: [['09:00–12:30', '解放廣場埃及博物館'], ['12:30–15:00', '哈利利老街午餐、採買伴手禮'], ['15:30–16:30', '前往開羅國際機場 (週六傍晚車多，時間抓寬)'], ['19:25', '開羅 ✈ 杜拜 EK924，隔天 00:40 抵達 (接續 Part 2)']] }
 ];
 
 const DB_DAYS = [
   {
-    d: 1, type: 'culture', title: '舊城歷史穿越 ＆ 濱水市集巡禮', stay: '杜拜舊城區或市中心飯店',
+    d: 1, date: '11/28 (日)', type: 'culture', title: '舊城歷史穿越 ＆ 濱水市集巡禮', stay: '杜拜市中心飯店 (11/27 起連住 4 晚)',
     places: ['alfahidi', 'alseef', 'abra', 'souks', 'frame'],
     plan: [
-      ['09:00–11:00', '漫步阿法赫蒂歷史街區（Al Fahidi）：探索風塔古聚落與咖啡博物館外圍'],
-      ['11:00–12:30', '沿 Al Seef 濱水步道散步：感受古老泥磚與現代建築交融，享用中東特色早午餐'],
-      ['12:30–13:00', '體驗平民 Abra 傳統木船：花費 1–2 AED 橫越杜拜灣，享受河道海風'],
-      ['13:00–15:30', '德拉市集巡禮：穿梭黃金市集櫥窗與香料市集，體驗阿拉伯市井氣息'],
-      ['16:30–18:00', '扎比爾公園遠眺黃金相框（Dubai Frame）：草坪外圍仰望 150 米相框夕陽照']
+      ['00:40', '抵達杜拜 (EK924)，計程車到飯店休息 (飯店需從 11/27 訂起才能半夜入住)'],
+      ['10:30–12:00', '漫步阿法赫蒂歷史街區（Al Fahidi）：探索風塔古聚落與咖啡博物館外圍'],
+      ['12:00–13:30', '沿 Al Seef 濱水步道散步，享用中東特色午餐'],
+      ['13:30–14:00', '體驗平民 Abra 傳統木船：花費 1–2 AED 橫越杜拜灣，享受河道海風'],
+      ['14:00–16:00', '德拉市集巡禮：穿梭黃金市集櫥窗與香料市集，體驗阿拉伯市井氣息'],
+      ['16:30–18:00', '扎比爾公園遠眺黃金相框（Dubai Frame）：草坪外圍看相框夕陽 (約 17:30 日落)']
     ]
   },
   {
-    d: 2, type: 'future', title: '未來科技探索 ＆ 摩天水舞燈光秀', stay: '杜拜市中心飯店',
+    d: 2, date: '11/29 (一)', type: 'future', title: '未來科技探索 ＆ 摩天水舞燈光秀', stay: '杜拜市中心飯店 (續住)',
     places: ['motf', 'dubaimall', 'burjkhalifa'],
     plan: [
       ['09:30–12:30', '入內參觀未來博物館（需提早預約場次）：體驗 2071 太空站、雨林基因庫與前沿科技'],
@@ -862,33 +1420,44 @@ const DB_DAYS = [
     ]
   },
   {
-    d: 3, type: 'abudhabi', tag: '專車跨城', title: '阿布達比海上羅浮宮 ＆ 白色大清真寺', stay: '杜拜市區飯店',
-    places: ['louvre', 'emiratespalace', 'grandmosque'],
+    d: 3, date: '11/30 (二)', type: 'future', title: 'AYA 奇幻宇宙 ➔ 棕櫚島 ➔ 奇蹟花園 ➔ 夜遊地球村', stay: '杜拜市中心飯店 (續住，12/1 退房)',
+    places: ['aya', 'atlantis', 'miraclegarden', 'globalvillage'],
     plan: [
-      ['08:00–09:40', '杜拜專車/叫車出發前往阿布達比薩迪亞特島（車程約 1.5 小時）'],
-      ['10:00–13:00', '入內參觀阿布達比羅浮宮：探索 Jean Nouvel「光之雨」幾何穹頂與跨文明常設展廳'],
-      ['13:30–15:00', '阿布達比濱海大道午餐，順路遠眺八星級酋長皇宮飯店（Emirates Palace）氣派外觀'],
-      ['16:00–18:30', '參觀謝赫扎耶德大清真寺（需預約＋保守服裝）：捕捉純白大理石日落餘暉與入夜藍光倒影'],
-      ['19:00–20:30', '啟程專車返回杜拜市區']
+      ['10:00–12:00', '入內探索 AYA Universe（WAFI Mall，10:00 開門）：12 個異星沉浸光影房間與反重力水滴瀑布'],
+      ['12:00–12:40', '計程車前往棕櫚島 The Pointe（約 30–40 分鐘）'],
+      ['12:40–14:30', '棕櫚島海濱長廊（The Boardwalk）與 The Pointe：面對亞特蘭蒂斯酒店午餐，沿長廊散步遠眺阿拉伯尖拱門'],
+      ['15:00–17:00', '杜拜奇蹟花園（Dubai Miracle Garden，冬季限定）：上億朵花組成的愛心隧道、城堡與 A380 花藝造型'],
+      ['17:20–21:30', '夜探地球村（Global Village，16:00 開門，冬春季限定）：走訪各國展館縮影、品嚐各國平價小吃與觀看表演（非開放季可替換為 Alserkal Avenue 文青倉庫聚落）']
     ]
   },
   {
-    d: 4, type: 'future', title: 'AYA 奇幻宇宙 ＆ 跨國夜間地球村', stay: '杜拜市區飯店',
-    places: ['aya', 'globalvillage'],
+    d: 4, date: '12/1 (三)', type: 'abudhabi', tag: '專車跨城・留宿', title: '大清真寺晨訪 ➔ 羅浮宮 ➔ 酋長皇宮 ➔ 藍光夜色與總統府燈光秀', stay: '阿布達比 (濱海大道周邊飯店)',
+    places: ['grandmosque', 'louvre', 'emiratespalace', 'qasralwatan'],
     plan: [
-      ['10:30–13:00', '入內探索 AYA Universe（WAFI Mall）：穿梭 12 個異星沉浸光影房間與反重力水滴瀑布'],
-      ['13:00–15:00', 'WAFI City Mall 享用午餐，回飯店稍作午休避開午後高溫'],
-      ['16:30–21:30', '夜探地球村（Global Village，冬春季限定）：走訪 70 國代表地標縮影、品嚐各國平價小吃與觀看表演（非開放季可替換為 Alserkal Avenue 文青倉庫聚落）']
+      ['07:30–09:00', '杜拜飯店退房，帶行李專車前往阿布達比（車程約 1.5 小時）'],
+      ['09:00–10:45', '入內參觀謝赫扎耶德大清真寺（需預約＋保守服裝）：開門即入、晨光人少，細看水晶吊燈、手工地毯與貝殼廊柱'],
+      ['11:15–13:15', '阿布達比羅浮宮（10:00 開館）：Jean Nouvel「光之雨」幾何穹頂與跨文明常設展廳'],
+      ['13:15–14:00', '羅浮宮水岸咖啡或薩迪亞特文化區午餐'],
+      ['14:00–14:25', '專車前往酋長皇宮飯店（約 20–25 分鐘）'],
+      ['14:25–15:15', '酋長皇宮飯店（Emirates Palace）：正門大道與噴泉前拍宮殿全景；非住客可免費進入大廳公共區域參觀（不需消費，政府活動時可能管制）'],
+      ['15:30–16:30', '入住阿布達比飯店休息'],
+      ['16:45–18:30', '回到大清真寺外圍看日落，入夜後白色大理石打上藍光、倒映水池（約 17:30 日落）'],
+      ['18:45–20:00', 'Al Qana 水岸區晚餐（離清真寺車程約 10 分鐘，運河畔餐廳林立，可隔水望清真寺）'],
+      ['20:00–21:30', '專車前往總統府 Qasr Al Watan 看「Palace in Motion」外牆光雕秀（每晚演出，場次每月公告，需另購票、提前 30 分鐘入場，出發前查官網）'],
+      ['21:30–22:00', '總統府旁的酋長皇宮飯店看夜間打燈外觀，之後回飯店']
     ]
   },
   {
-    d: 5, type: 'coast', title: '海濱奢華地標遠觀 ＆ 藍水島慢活', stay: '返程（前往機場）',
-    places: ['burjalarab', 'atlantis', 'aindubai'],
+    d: 5, date: '12/2 (四)', type: 'coast', tag: '阿聯國慶日', title: '古根漢 ➔ 杜拜海濱地標 ➔ 深夜機場', stay: '不訂房（深夜前往機場）',
+    places: ['guggenheim', 'aindubai', 'burjalarab'],
     plan: [
-      ['09:00–11:00', '朱美拉公共海灘（Jumeirah Beach）：免費踏浪遠眺帆船飯店（Burj Al Arab）標誌全貌'],
-      ['11:30–13:30', '棕櫚島海濱長廊（The Boardwalk）：搭乘輕軌或專車，隔海遠眺亞特蘭蒂斯酒店阿拉伯尖拱門'],
-      ['14:00–17:00', '藍水島（Bluewaters Island）：徒步海濱棧道仰望世界最高杜拜之眼，享受海景早午餐與咖啡'],
-      ['傍晚', '返回飯店取行李，前往杜拜國際機場搭機返程']
+      ['08:30–09:45', '早餐、退房，行李放專車'],
+      ['10:00–12:00', '古根漢阿布達比（10:00 開館即入；國慶日人多）：Frank Gehry 最後的大型作品'],
+      ['12:00–13:15', '專車返回杜拜，先到最靠近阿布達比的藍水島（約 1 小時 15 分）'],
+      ['13:15–14:45', '藍水島（Bluewaters Island）：海景午餐，海濱棧道仰望世界最高杜拜之眼'],
+      ['16:15–17:45', '朱美拉公共海灘（Jumeirah Beach）：遠眺帆船飯店，看日落剪影（約 17:30）'],
+      ['18:00–21:30', '朱美拉古堡市集（Souk Madinat）晚餐，運河倒影拍夜間打燈的帆船飯店；國慶夜各地常有慶祝活動，以當年公告為準'],
+      ['23:30', '前往杜拜國際機場報到，商務艙貴賓室休息；12/3 (五) 03:05 EK384 飛曼谷']
     ]
   }
 ];;
@@ -975,7 +1544,7 @@ function chipList(keys) {
 Object.entries(GUIDES).forEach(([gk, g]) => {
   document.getElementById(g.daysEl).innerHTML = g.days.map(x => `
     <article class="day ${x.type}">
-      <div class="day-top"><span class="day-num">DAY ${x.d}</span>${badgeOf(x) ? `<span class="heavy">${esc(badgeOf(x))}</span>` : ''}</div>
+      <div class="day-top"><span class="day-num">DAY ${x.d}${x.date ? ` · ${esc(x.date)}` : ''}</span>${badgeOf(x) ? `<span class="heavy">${esc(badgeOf(x))}</span>` : ''}</div>
       <h3>${esc(x.title)}</h3>
       ${chipList(x.places)}
       <div class="stay">宿：${esc(x.stay)}</div>
@@ -984,27 +1553,186 @@ Object.entries(GUIDES).forEach(([gk, g]) => {
 
   const order = [];
   g.days.forEach(x => x.places.forEach(k => { if (!order.includes(k)) order.push(k); }));
+  const cnt = document.getElementById(g.placesEl + '-count');
+  if (cnt) cnt.textContent = order.length;
   document.getElementById(g.placesEl).innerHTML = order.map(k => `
     <button class="place" data-place="${k}"><b>${esc(PLACES[k].name)}</b><span>${esc(visitDays(k).join('、'))} · ${esc(PLACES[k].area)}</span></button>`).join('');
 });
 
-/* 首頁兩張封面卡：載入代表景點照片 */
-document.querySelectorAll('.part-card[data-cover]').forEach(async card => {
-  const r = await imageFor(card.dataset.cover);
-  if (r) card.style.backgroundImage = `url("${r.src}")`;
+/* 行程總覽卡：標題前加上日期 */
+document.querySelectorAll('.day-mini-card[data-day]').forEach(b => {
+  const [gk, n] = b.dataset.day.split('-');
+  const x = GUIDES[gk] && GUIDES[gk].days.find(d => d.d === Number(n));
+  const t = b.querySelector('.day-mini-title');
+  if (x && x.date && t) t.insertAdjacentHTML('afterbegin', `<span class="mini-date">${esc(x.date)}</span>`);
 });
+
+/* 首頁兩張封面卡：多圖交叉淡入 + Ken Burns；離開首頁、分頁隱藏或「減少動態」時暫停 */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+const shortName = n => n.replace(/\s*[（(].*[)）]\s*$/, '');
+const covers = [...document.querySelectorAll('.part-card[data-slides]')].map(card => {
+  const c = { card, view: card.getAttribute('href').slice(1), box: card.querySelector('.slides'), tag: card.querySelector('.cover-tag'), slides: [], i: -1 };
+  card.dataset.slides.split(',').map(k => k.trim()).forEach(async (key, idx) => {
+    const r = await imageFor(key);
+    if (!r) return;                                   // 圖片失敗就略過這一張
+    const el = document.createElement('div');
+    el.className = 'slide' + (idx % 2 ? ' alt' : '');
+    el.style.backgroundImage = `url("${r.src}")`;
+    el.dataset.order = idx;
+    el.dataset.name = shortName(PLACES[key].name);
+    const pos = c.slides.filter(s => +s.dataset.order < idx).length;
+    c.slides.splice(pos, 0, el);
+    if (pos <= c.i) c.i++;
+    c.box.appendChild(el);
+    if (c.i < 0) showSlide(c, c.slides.indexOf(el));
+  });
+  return c;
+});
+function showSlide(c, n) {
+  const prev = c.slides[c.i], next = c.slides[n];
+  if (!next || prev === next) return;
+  if (prev) {
+    prev.classList.remove('on'); prev.classList.add('leaving');
+    setTimeout(() => prev.classList.remove('leaving'), 1800);
+  }
+  next.classList.add('on');
+  c.i = n;
+  c.tag.textContent = next.dataset.name;
+  c.tag.classList.add('show');
+  const banner = document.getElementById(c.view + '-banner');      // 主視覺帶還沒圖時先補上
+  if (banner && !banner.dataset.filled) fillBanner(c.view);
+}
+/* 主視覺照片帶＝首頁卡片當下顯示的那張圖，卡片放大後「落地」在這裡 */
+function fillBanner(view) {
+  const c = covers.find(x => x.view === view);
+  const banner = document.getElementById(view + '-banner');
+  const cur = c && c.slides[c.i];
+  if (!banner || !cur) return;
+  banner.querySelector('.pb-img').style.backgroundImage = cur.style.backgroundImage;
+  banner.querySelector('.pb-tag').textContent = cur.dataset.name;
+  banner.dataset.filled = '1';
+}
+let coverTimer = null, coverTick = 0;
+function syncCovers() {
+  const run = document.body.dataset.view === 'home' && !document.hidden && !REDUCED.matches;
+  document.body.classList.toggle('covers-paused', !run);
+  if (run && !coverTimer) {
+    coverTimer = setInterval(() => {               // 兩張卡錯開 3 秒輪替，每張約 6 秒換圖
+      const c = covers[coverTick++ % covers.length];
+      if (c && c.slides.length > 1) showSlide(c, (c.i + 1) % c.slides.length);
+    }, 3000);
+  } else if (!run && coverTimer) { clearInterval(coverTimer); coverTimer = null; }
+}
+document.addEventListener('visibilitychange', syncCovers);
+REDUCED.addEventListener?.('change', syncCovers);
 
 /* ---------- 頁面切換：#egypt / #dubai / 首頁 ---------- */
 const navLinks = document.querySelectorAll('.part-nav a[data-part]');
+const VIEW_ORDER = { home: 0, egypt: 1, dubai: 2 };
+/* ---------- 幾何遮罩擴散：埃及＝金字塔三角形、杜拜＝阿拉伯八角星，從點擊處展開 ---------- */
+const SHAPE_OF = { egypt: 'tri', dubai: 'star' };
+let lastClick = null;
+document.querySelectorAll('.part-card').forEach(c => c.addEventListener('click', e => {
+  lastClick = (e.clientX || e.clientY) ? { x: e.clientX, y: e.clientY } : null;   // 鍵盤 Enter 時沒有座標，改用卡片中心
+}));
+function shapePath(kind, cx, cy, R) {
+  const n = kind === 'tri' ? 3 : 16, pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+    const r = kind === 'tri' ? R : (i % 2 ? R * 0.72 : R);          // 八角星：外角與內角交錯
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)}px ${(cy + r * Math.sin(a)).toFixed(1)}px`);
+  }
+  return `polygon(${pts.join(',')})`;
+}
+function revealShape(kind, cx, cy, pseudo, grow) {
+  const d = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+  const R = kind === 'tri' ? d * 2.1 : d / (0.72 * 0.92) * 1.05;   // 放到足以蓋滿整個視窗
+  const frames = [shapePath(kind, cx, cy, 0), shapePath(kind, cx, cy, R)];
+  if (!grow) frames.reverse();
+  document.documentElement.animate({ clipPath: frames },
+    { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: pseudo, fill: 'both' });
+}
+const centerOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+let lastView = null;
 function route() {
   const h = location.hash.slice(1);
   const view = (h === 'egypt' || h === 'dubai') ? h : 'home';
+  const from = lastView;
+  lastView = view;
+  if (view !== 'home') fillBanner(view);
+  if (from === null || from === view || REDUCED.matches) { applyView(view); return; }
+  const root = document.documentElement;
+  const cardOf = v => (covers.find(x => x.view === v) || {}).card;
+  const bannerOf = v => document.getElementById(v + '-banner');
+  if (document.startViewTransition) {
+    let before = () => {}, after = () => {}, onReady = () => {};
+    if (from === 'home') {                               // 卡片放大 → 落地成主視覺帶
+      root.dataset.vt = 'expand';
+      const card = cardOf(view), banner = bannerOf(view);
+      card.style.viewTransitionName = 'selected-part';
+      const pt = lastClick || centerOf(card); lastClick = null;
+      before = () => { card.style.viewTransitionName = ''; banner.style.viewTransitionName = 'selected-part'; };
+      after = () => { banner.style.viewTransitionName = ''; };
+      onReady = () => revealShape(SHAPE_OF[view], pt.x, pt.y, '::view-transition-new(root)', true);
+    } else if (view === 'home') {                        // 主視覺帶縮回原本的卡片
+      root.dataset.vt = 'collapse';
+      const card = cardOf(from), banner = bannerOf(from);
+      banner.style.viewTransitionName = 'selected-part';
+      before = () => { banner.style.viewTransitionName = ''; card.style.viewTransitionName = 'selected-part'; };
+      after = () => { card.style.viewTransitionName = ''; };
+      onReady = () => { const pt = centerOf(card); revealShape(SHAPE_OF[from], pt.x, pt.y, '::view-transition-old(root)', false); };
+    } else {                                             // 埃及 ⇄ 杜拜：左右滑動幕簾
+      root.dataset.vt = VIEW_ORDER[view] > VIEW_ORDER[from] ? 'slide-fwd' : 'slide-back';
+    }
+    const t = document.startViewTransition(() => { before(); applyView(view); });
+    t.ready.then(onReady).catch(() => {});
+    t.finished.finally(() => { after(); delete root.dataset.vt; });
+  } else {                                        // 不支援 View Transition 的瀏覽器：淡入滑入
+    applyView(view);
+    const el = view === 'home' ? document.querySelector('.landing-wrap') : document.getElementById(view);
+    el.classList.remove('page-in'); void el.offsetWidth; el.classList.add('page-in');
+  }
+}
+function applyView(view) {
   document.body.dataset.view = view;
+  document.body.dataset.zone = '1';
   navLinks.forEach(a => a.classList.toggle('active', a.dataset.part === view));
   document.title = view === 'egypt' ? '埃及 9 天旅遊指南' : view === 'dubai' ? '杜拜與阿布達比 5 天旅遊指南' : '埃及・杜拜 14 天旅遊指南';
   window.scrollTo(0, 0);
+  syncCovers();
 }
 window.addEventListener('hashchange', route);
+
+/* ---------- 分區換色：捲到哪一區，底色漸變到該區主題色 ---------- */
+/* 目前分區：頁首＝1；到頁尾＝最後一個可見分區；展開中的景點佔畫面一半以上＝4；其餘取可見高度最多者 */
+function updateZone() {
+  const part = document.getElementById(document.body.dataset.view);
+  if (!part) return;
+  const vis = {}, order = [];
+  part.querySelectorAll('[data-zone]').forEach(el => {
+    if (!el.getClientRects().length) return;          // 略過隱藏元素
+    const r = el.getBoundingClientRect();
+    const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (h <= 0) return;
+    vis[el.dataset.zone] = (vis[el.dataset.zone] || 0) + h;
+    order.push(el.dataset.zone);
+  });
+  const remain = document.documentElement.scrollHeight - (scrollY + innerHeight);
+  let z;
+  if (scrollY < 40) z = '1';
+  else if (remain < 40 && order.length) z = order[order.length - 1];   // 捲到頁尾＝最後一個可見分區（旅行要訣）
+  else if ((vis['4'] || 0) >= innerHeight * 0.5) z = '4';   // 景點展開區佔畫面一半以上才換第四色
+  else z = Object.keys(vis).sort((x, y) => vis[y] - vis[x])[0] || '1';
+  if (document.body.dataset.zone !== z) document.body.dataset.zone = z;
+}
+let zoneRaf = 0;
+addEventListener('scroll', () => { if (!zoneRaf) zoneRaf = requestAnimationFrame(() => { zoneRaf = 0; updateZone(); }); }, { passive: true });
+addEventListener('resize', updateZone);
+document.querySelectorAll('.places-wrap').forEach(d => d.addEventListener('toggle', () => {
+  d.dataset.zone = d.open ? '4' : '3';                 // 景點展開＝第四色，收合回第三色
+  if (d.open) d.scrollIntoView({ behavior: REDUCED.matches ? 'auto' : 'smooth', block: 'start' });  // 展開後把景點區捲到上方
+  updateZone();
+}));
 route();
 
 /* ---------- Modal ---------- */
@@ -1012,7 +1740,12 @@ const modal = document.getElementById('modal');
 const content = document.getElementById('modal-content');
 let lastTrigger = null;
 
+const DAY_TYPE_LABEL = {
+  'eg-flight': '✈ 搭機日', 'eg-drive': '🚗 長途專車日', 'eg-sea': '🌊 紅海日', 'eg-city': '🏛 城市深度日',
+  'db-culture': '🕌 文化歷史', 'db-future': '🔭 未來科技', 'db-abudhabi': '🚗 阿布達比專車', 'db-coast': '🏖 海濱度假'
+};
 function openPlace(key) {
+  delete modal.dataset.theme;
   const p = PLACES[key];
   content.innerHTML = `${figure(p, p.name)}
     <div class="modal-body">
@@ -1033,13 +1766,18 @@ function openDay(id) {
   const x = g.days.find(d => d.d === Number(n));
   const key = x.places[0];
   const p = PLACES[key];
+  const theme = gk + '-' + (x.type || 'city');           // 例：eg-flight、db-future
+  modal.dataset.theme = theme;
+  const typeLabel = DAY_TYPE_LABEL[theme] || '';
   content.innerHTML = `${figure(p, x.title)}
     <div class="modal-body">
-      <div class="kicker">${esc(g.label)} · DAY ${x.d}${badgeOf(x) ? ' · ' + esc(badgeOf(x)) : ''}</div>
-      <h2 id="modal-title">${esc(x.title)}</h2>
-      <ul class="timeline">${x.plan.map(([t, s]) => `<li><span class="t">${esc(t)}</span><span>${esc(s)}</span></li>`).join('')}</ul>
+      <div class="day-head">
+        <div class="kicker">${esc(g.label)} · DAY ${x.d}${x.date ? ' · ' + esc(x.date) : ''}${typeLabel ? ' · ' + typeLabel : ''}${badgeOf(x) ? ' · ' + esc(badgeOf(x)) : ''}</div>
+        <h2 id="modal-title">${esc(x.title)}</h2>
+      </div>
+      <ul class="timeline">${x.plan.map(([t, s]) => `<li><span class="t">${esc(t)}</span><span>${esc(s).replace(/【([^】]+)】/g, '<b class="hl">【$1】</b>')}</span></li>`).join('')}</ul>
       <dl class="facts"><dt>住宿</dt><dd>${esc(x.stay)}</dd></dl>
-      <h5>當日景點</h5>
+      <h5>當日景點 (點選開啟導覽)</h5>
       ${chipList(x.places)}
     </div>`;
   show();
@@ -1055,7 +1793,7 @@ function closeModal() {
   if (modal.open) modal.close();
 }
 
-modal.addEventListener('close', () => { if (lastTrigger) lastTrigger.focus(); });
+modal.addEventListener('close', () => { delete modal.dataset.theme; if (lastTrigger) lastTrigger.focus(); });
 document.getElementById('modal-close').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
